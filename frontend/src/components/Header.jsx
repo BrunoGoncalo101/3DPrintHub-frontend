@@ -4,6 +4,7 @@ import "./Header.css";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import { useAdmin } from "../context/useAdmin.js";
+import NotificationBell from "./NotificationBell.jsx"; // NOVO (tarefa 115)
 
 export default function Header() {
   // Número de artigos no carrinho (muda sempre que se adiciona ou remove)
@@ -42,6 +43,9 @@ export default function Header() {
         >
           {modoAdmin ? "Sair do modo admin" : "Modo admin"}
         </button>
+
+        {/* O sino só aparece com sessão iniciada */}
+        {autenticado && <NotificationBell />}
 
         <Link to="/carrinho" className="botao-carrinho">
           Carrinho <span className="carrinho-contador">{totalItens}</span>

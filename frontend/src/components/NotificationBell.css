@@ -1,0 +1,138 @@
+/* NOVO (tarefa 115): sino e painel de notificações */
+.notificacoes {
+  position: relative;
+  margin-right: 12px;
+}
+
+.sino-botao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  color: var(--cor-texto);
+  background: none;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.sino-botao:hover {
+  border-color: var(--cor-secundaria);
+}
+
+/* Bolinha com o número por ler */
+.sino-contador {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  color: #fff;
+  background-color: var(--cor-erro);
+  border-radius: 999px;
+}
+
+.notificacoes-painel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: 400px;
+  overflow-y: auto;
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.notificacoes-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.notificacoes-titulo {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.notificacoes-ler-todas {
+  font-family: inherit;
+  padding: 0;
+  font-size: 12px;
+  color: var(--cor-secundaria);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.notificacoes-ler-todas:disabled {
+  color: var(--cor-texto-secundario);
+  cursor: default;
+}
+
+.notificacoes-aviso,
+.notificacoes-erro {
+  margin: 0;
+  padding: 16px 12px;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.notificacoes-erro {
+  color: var(--cor-erro);
+}
+
+.notificacoes-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notificacao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  text-align: left;
+  color: var(--cor-texto-secundario);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--cor-borda);
+  cursor: pointer;
+}
+
+.notificacao:hover {
+  background-color: rgba(56, 189, 248, 0.06);
+}
+
+/* Por ler: texto mais claro e uma barra à esquerda */
+.notificacao-nova {
+  color: var(--cor-texto);
+  box-shadow: inset 3px 0 0 var(--cor-principal-hover);
+}
+
+.notificacao-titulo {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.notificacao-texto {
+  font-size: 13px;
+}
+
+.notificacao-data {
+  font-size: 11px;
+  color: var(--cor-texto-secundario);
+}
