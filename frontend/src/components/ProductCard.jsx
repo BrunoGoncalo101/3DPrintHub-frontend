@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import "./ProductCard.css";
+import { API_URL } from "../services/API"; // NOVO
 
 // Formata um número como preço em euros
 function formatarPreco(valor) {
@@ -10,7 +11,7 @@ function formatarPreco(valor) {
 export default function ProductCard({ produto }) {
   const navigate = useNavigate();
   const urlImagem = produto.imageUrl && !produto.imageUrl.startsWith("http")
-  ? `http://localhost:8080${produto.imageUrl}`
+  ? `${API_URL}${produto.imageUrl}` 
   : produto.imageUrl
   
   return (
