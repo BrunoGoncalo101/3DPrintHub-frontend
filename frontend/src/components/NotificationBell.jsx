@@ -1,4 +1,3 @@
-// NOVO (tarefa 115): sino com o número de notificações por ler e painel com a lista
 import { useEffect, useRef, useState } from "react";
 import {
   obterTotalNaoLidas,
