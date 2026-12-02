@@ -1,6 +1,7 @@
+import { useState } from "react"; // NOVO (tarefa 117)
 import { Link, useNavigate } from "react-router-dom";
 import "./ProductCard.css";
-import { API_URL } from "../services/API"; // NOVO
+import { API_URL } from "../services/API";
 
 // Formata um número como preço em euros
 function formatarPreco(valor) {
@@ -10,16 +11,22 @@ function formatarPreco(valor) {
 // O produto junta os dados da API (name, description, basePrice, imageUrl, dimensions) com os extras dos mocks (material, avaliacao, alturaCamada, precoAntigo)
 export default function ProductCard({ produto }) {
   const navigate = useNavigate();
+  const [imagemFalhou, setImagemFalhou] = useState(false); // Fica true se a imagem não carregar.
   const urlImagem = produto.imageUrl && !produto.imageUrl.startsWith("http")
-  ? `${API_URL}${produto.imageUrl}` 
+  ? `${API_URL}${produto.imageUrl}`
   : produto.imageUrl
   
   return (
     <article className="cartao-produto">
       <div className="cartao-imagem">
         <span className="cartao-material">{produto.material}</span>
-        {produto.imageUrl ? (
-          <img src={urlImagem} alt={produto.name} />
+        {/* Se a imagem falhar, mostra o ⬡ como quando não há imagem */}
+        {produto.imageUrl && !imagemFalhou ? (
+          <img
+            src={urlImagem}
+            alt={produto.name}
+            onError={() => setImagemFalhou(true)}
+          />
         ) : (
           <span className="cartao-sem-imagem">⬡</span>
         )}

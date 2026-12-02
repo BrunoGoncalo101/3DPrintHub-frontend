@@ -24,6 +24,7 @@ function DetalheProduto({ produto, materiais, produtos }) {
   const navigate = useNavigate();
   const [adicionado, setAdicionado] = useState(false);
   const [erroCarrinho, setErroCarrinho] = useState("");
+  const [imagemFalhou, setImagemFalhou] = useState(false); //True se a imagem não carregar. 
 
   // O material escolhido decide quais cores aparecem
   const material = materiais.find((m) => m.id === materialId);
@@ -99,8 +100,13 @@ function DetalheProduto({ produto, materiais, produtos }) {
         <div className="produto-galeria">
           <div className="produto-imagem">
             <span className="produto-etiqueta">{produto.material}</span>
-            {produto.imageUrl ? (
-              <img src={produto.imageUrl} alt={produto.name} />
+            {/* Se a imagem falhar, mostra o ⬡ como quando não há imagem */}
+            {produto.imageUrl && !imagemFalhou ? (
+              <img
+                src={produto.imageUrl}
+                alt={produto.name}
+                onError={() => setImagemFalhou(true)}
+              />
             ) : (
               <span className="produto-sem-imagem">⬡</span>
             )}
