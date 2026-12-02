@@ -1,5 +1,4 @@
-// Endereço do backend (pode mudar-se num ficheiro .env com VITE_API_URL)
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 async function pedido(caminho, opcoes = {}) {
   // Se houver sessão, envia o token no cabeçalho Authorization

@@ -2,6 +2,8 @@
 // já vêm da API (GET /produtos). Aqui ficam só os campos que a API ainda não tem.
 // A ligação é feita pelo id do produto.
 
+import { API_URL } from "../services/API"; 
+
 const extras = [
   {
     id: 1,
@@ -90,10 +92,10 @@ const extras = [
 export function juntarExtrasProduto(produto) {
   const extra = extras.find((e) => e.id === produto.id);
 
-  // NOVO: "/images/..." passa a "http://localhost:8080/images/..."
+  // "/images/..." passa a "<endereço da API>/images/..."
   const imageUrl =
     produto.imageUrl && !produto.imageUrl.startsWith("http")
-      ? `http://localhost:8080${produto.imageUrl}`
+      ? `${API_URL}${produto.imageUrl}` 
       : produto.imageUrl;
 
   return { ...extra, ...produto, imageUrl }; 
