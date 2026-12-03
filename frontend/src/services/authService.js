@@ -8,7 +8,7 @@ export async function login(email, password) {
 }
 
 export async function registar({ nome, email, password, termos }) {
-  return post("/auth/registo", {
+  return post("/auth/register", { 
     name: nome,
     email,
     password,

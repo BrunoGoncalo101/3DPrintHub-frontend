@@ -3,24 +3,26 @@ import { Link } from "react-router-dom";
 import "../styles/ImpressaoPage.css";
 import {
   listarMateriais,
+  obterUtilizador, 
   enviarFicheiro,
   pedirOrcamento,
 } from "../services/impressaoService.js";
 
 const MAX_MB = 50; // limite do backend
 
-// TODO: trocar por dados da API quando houver endpoint de cores
-const CORES = ["Preto", "Branco", "Cinzento", "Vermelho", "Azul"];
+// As cores vêm da API (cada material traz as suas), já não há lista fixa
 
-const QUALIDADES = [
-  { valor: "ALTA", texto: "Alta (0.12 mm)" },
-  { valor: "NORMAL", texto: "Normal (0.16 mm)" },
-  { valor: "RAPIDA", texto: "Rápida (0.20 mm)" },
+// A "qualidade" passou a ser o enchimento da peça (o back pede no mínimo 10%)
+const ENCHIMENTOS = [
+  { valor: 10, texto: "Leve (10%)" },
+  { valor: 20, texto: "Normal (20%)" },
+  { valor: 50, texto: "Resistente (50%)" },
+  { valor: 100, texto: "Maciço (100%)" },
 ];
 
 function formatarEuro(valor) {
   const n = Number(valor);
-  if (Number.isNaN(n)) return "—";
+  if (valor == null || Number.isNaN(n)) return "—"; // 
   return n.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
 }
 
@@ -29,11 +31,15 @@ function ImpressaoPage() {
   const [guardado, setGuardado] = useState(null); // resposta do upload
   const [materiais, setMateriais] = useState([]);
   const [materialId, setMaterialId] = useState("");
-  const [cor, setCor] = useState(CORES[0]);
-  const [qualidade, setQualidade] = useState("NORMAL");
+  const [corId, setCorId] = useState(""); // id da cor (antes era o nome)
+  const [enchimento, setEnchimento] = useState(20); // substitui a qualidade
   const [erro, setErro] = useState("");
   const [aEnviar, setAEnviar] = useState(false);
   const [orcamento, setOrcamento] = useState(null);
+
+  // Cores do material escolhido
+  const material = materiais.find((m) => String(m.id) === materialId);
+  const cores = material?.colors ?? [];
 
   // Carrega os materiais quando a página abre
   useEffect(() => {
@@ -41,10 +47,23 @@ function ImpressaoPage() {
       .then((lista) => {
         const ativos = lista.filter((m) => m.active !== false);
         setMateriais(ativos);
-        if (ativos.length > 0) setMaterialId(String(ativos[0].id));
+        // ALTERADO: escolhe o primeiro material e a primeira cor dele
+        if (ativos.length > 0) {
+          setMaterialId(String(ativos[0].id));
+          const primeira = ativos[0].colors?.[0];
+          setCorId(primeira ? String(primeira.id) : "");
+          }
       })
       .catch((err) => setErro(err.message));
   }, []);
+
+  // Ao mudar de material, escolhe a primeira cor desse material
+ function escolherMaterial(id) { 
+  setMaterialId(id);
+  const escolhido = materiais.find((m) => String(m.id) === id); 
+  const primeira = escolhido?.colors?.[0];
+  setCorId(primeira ? String(primeira.id) : "");
+}
 
   // Valida o ficheiro escolhido
   function escolherFicheiro(e) {
@@ -76,19 +95,30 @@ function ImpressaoPage() {
       setErro("Escolhe um ficheiro STL.");
       return;
     }
+    // O back obriga a escolher uma cor
+    if (!corId) {
+      setErro("Este material não tem cores disponíveis.");
+      return;
+    }
     setErro("");
     setOrcamento(null);
     setAEnviar(true);
     try {
+      // O back pede o id do utilizador no upload e no pedido
+      const eu = await obterUtilizador();
+
       // Se o upload já foi feito, não o repete
-      const enviado = guardado ?? (await enviarFicheiro(ficheiro));
+      const enviado = guardado ?? (await enviarFicheiro(ficheiro, eu.id)); // ALTERADO
       setGuardado(enviado);
 
+      // Campos novos do POST /custom-requests
       const resultado = await pedirOrcamento({
         ficheiroId: enviado.id,
         materialId: Number(materialId),
-        cor,
-        qualidade,
+        corId: Number(corId),
+        enchimento,
+        quantidade: 1, 
+        userId: eu.id,
       });
       setOrcamento(resultado);
     } catch (err) {
@@ -103,7 +133,7 @@ function ImpressaoPage() {
       <section className="im-card">
         <h1>Impressão Sob Medida (STL)</h1>
         <p className="im-suave">
-          Envia o teu modelo, escolhe o material, a cor e a qualidade, e recebe
+          Envia o teu modelo, escolhe o material, a cor e o enchimento, e recebe
           um orçamento.
         </p>
 
@@ -128,7 +158,7 @@ function ImpressaoPage() {
             <select
               id="material"
               value={materialId}
-              onChange={(e) => setMaterialId(e.target.value)}
+              onChange={(e) => escolherMaterial(e.target.value)} 
               required
             >
               {materiais.map((m) => (
@@ -142,23 +172,29 @@ function ImpressaoPage() {
           <div className="im-duas">
             <div className="im-campo">
               <label htmlFor="cor">Cor</label>
-              <select id="cor" value={cor} onChange={(e) => setCor(e.target.value)}>
-                {CORES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+              {/* Cores do material escolhido, valor = id */}
+              <select
+                id="cor"
+                value={corId}
+                onChange={(e) => setCorId(e.target.value)}
+              >
+                {cores.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
                   </option>
                 ))}
               </select>
             </div>
 
             <div className="im-campo">
-              <label htmlFor="qualidade">Qualidade</label>
+              {/* ALTERADO: qualidade -> enchimento */}
+              <label htmlFor="enchimento">Enchimento</label>
               <select
-                id="qualidade"
-                value={qualidade}
-                onChange={(e) => setQualidade(e.target.value)}
+                id="enchimento"
+                value={enchimento}
+                onChange={(e) => setEnchimento(Number(e.target.value))}
               >
-                {QUALIDADES.map((q) => (
+                {ENCHIMENTOS.map((q) => (
                   <option key={q.valor} value={q.valor}>
                     {q.texto}
                   </option>
@@ -178,11 +214,11 @@ function ImpressaoPage() {
       {orcamento && (
         <section className="im-card im-orcamento">
           <h2>O teu orçamento</h2>
-          {/* Ajusta os nomes dos campos ao que a API devolver */}
-          <p className="im-total">{formatarEuro(orcamento.total)}</p>
-          {orcamento.estado && (
-            <p className="im-suave">Estado: {orcamento.estado}</p>
-          )}
+          {/* O back devolve o preço estimado em estimatedPrice */}
+          <p className="im-total">{formatarEuro(orcamento.estimatedPrice)}</p>
+          <p className="im-suave">
+            Preço estimado. Fica pendente até a loja confirmar o valor final.
+          </p>
           <Link to="/pedidos" className="im-link">
             Ver os meus pedidos →
           </Link>

@@ -1,27 +1,41 @@
 import { get, post, postForm } from "./API.js";
 
-// Materiais disponíveis: [{ id, name, pricePerGram, density, active }]
+// Materiais disponíveis: [{ id, name, pricePerGram, density, active, colors }]
+// Cada material já traz as suas cores em "colors" [{ id, name, hexCode }]
 export function listarMateriais() {
-  return get("/materiais");
+  return get("/materials"); // NOVO: rota em inglês
 }
 
-// Envia o ficheiro STL. Devolve { id, originalName, format, sizeBytes, createdAt }
-export async function enviarFicheiro(ficheiro) {
-  // O backend ainda pede o userId; se já usar o token, apaga estas duas linhas
-  const eu = await get("/utilizadores/me");
+// Dados de quem tem sessão iniciada ({ id, name, email, ... })
+export function obterUtilizador() {
+  return get("/users/me");
+}
 
+// Envia o ficheiro STL. Devolve { id, originalName, format, volumeCm3, ... }
+// Recebe o userId (antes ia buscá-lo aqui dentro)
+export function enviarFicheiro(ficheiro, userId) {
   const dados = new FormData();
   dados.append("file", ficheiro);
-  dados.append("userId", eu.id);
-  return postForm("/files", dados);
+  // NOVO: o back recebe o userId no endereço (?userId=), não no formulário
+  return postForm(`/files?userId=${encodeURIComponent(userId)}`, dados);
 }
 
-// TODO: confirmar com o backend o endereço e os nomes dos campos
-export function pedirOrcamento({ ficheiroId, materialId, cor, qualidade }) {
-  return post("/orcamentos", {
+// POST /custom-requests
+// Devolve { id, estimatedPrice, status: "PENDING", ... }
+export function pedirOrcamento({
+  ficheiroId,
+  materialId,
+  corId,
+  enchimento,
+  quantidade,
+  userId,
+}) {
+  return post("/custom-requests", {
     fileId: ficheiroId,
     materialId,
-    color: cor,
-    quality: qualidade,
+    colorId: corId,
+    infillPercent: enchimento,
+    quantity: quantidade,
+    userId,
   });
 }

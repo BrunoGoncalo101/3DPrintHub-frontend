@@ -59,7 +59,7 @@ export default function CatalogoPage() {
   useEffect(() => {
     let ativo = true; // evita atualizar a página se o utilizador já saiu dela
 
-    Promise.all([get("/produtos?size=100"), get("/categorias")]) 
+    Promise.all([get("/products?size=100"), get("/categories")]) 
       .then(([dados, categoriasApi]) => {
         // Aceita lista simples ou resposta paginada
         const lista = Array.isArray(dados) ? dados : dados.content || [];

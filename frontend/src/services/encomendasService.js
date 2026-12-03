@@ -1,10 +1,10 @@
 import { post } from "./API.js";
 
-// POST /encomendas
+// POST /orders
 // O back-end cria a encomenda com os itens do carrinho de quem tem sessão
 // e esvazia o carrinho. Só pede a morada de entrega (texto até 255 caracteres).
 export async function criarEncomenda(moradaEntrega) {
-  const encomenda = await post("/encomendas", {
+  const encomenda = await post("/orders", { 
     shippingAddress: moradaEntrega.slice(0, 255),
   });
 
