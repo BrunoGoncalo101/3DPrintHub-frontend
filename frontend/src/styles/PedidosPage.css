@@ -53,6 +53,8 @@
 .pd-pendente { background: #2a2a1a; color: #f59e0b; }
 .pd-orcamentado { background: #14263a; color: #38bdf8; }
 .pd-aceite { background: #142a1e; color: #22c55e; }
+/* Estado Rejeitado */
+.pd-rejeitado { background: #2a1416; color: #ef4444; }
 
 .pd-btn {
   padding: 10px 16px;

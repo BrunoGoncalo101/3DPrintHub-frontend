@@ -13,7 +13,7 @@ function formatarPreco(valor) {
 }
 
 export default function MaterialsPage() {
-  // NOVO (tarefa 92): estados do pedido à API
+  // Estados do pedido à API
   const [materiais, setMateriais] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -22,7 +22,7 @@ export default function MaterialsPage() {
   useEffect(() => {
     let ativo = true;
 
-    get("/materiais")
+    get("/materials") 
       .then((dados) => {
         if (ativo) setMateriais(dados.map(juntarExtrasMaterial)); // junta os extras dos mocks
       })

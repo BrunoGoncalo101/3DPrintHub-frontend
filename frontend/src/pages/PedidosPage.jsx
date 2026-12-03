@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../styles/PedidosPage.css";
-import { listarPedidos, aceitarOrcamento } from "../services/pedidosService.js";
+import { listarPedidos } from "../services/pedidosService.js"; 
+import { listarMateriais } from "../services/impressaoService.js"; 
 
-// TODO: confirmar com o backend os nomes exatos dos estados
+// Estados que a API devolve (PENDING, APPROVED, REJECTED)
 const ESTADOS = {
-  PENDENTE: { texto: "Pendente", classe: "pendente" },
   PENDING: { texto: "Pendente", classe: "pendente" },
-  ORCAMENTADO: { texto: "Orçamentado", classe: "orcamentado" },
-  QUOTED: { texto: "Orçamentado", classe: "orcamentado" },
-  ACEITE: { texto: "Aceite", classe: "aceite" },
-  ACCEPTED: { texto: "Aceite", classe: "aceite" },
+  APPROVED: { texto: "Aprovado", classe: "aceite" },
+  REJECTED: { texto: "Rejeitado", classe: "rejeitado" },
 };
 
 function infoEstado(estado) {
@@ -31,18 +29,19 @@ function formatarData(valor) {
 
 function PedidosPage() {
   const [pedidos, setPedidos] = useState([]);
+  const [materiais, setMateriais] = useState([]); // Para mostrar o nome do material
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState("");
-  const [aAceitar, setAAceitar] = useState(null); // id do pedido em curso
-  const [recarregar, setRecarregar] = useState(0);
 
-  // Lê a lista quando a página abre e sempre que "recarregar" muda
+  // Lê a lista quando a página abre
   useEffect(() => {
     let ativo = true;
-    listarPedidos()
-      .then((lista) => {
+    // Pede também os materiais (o pedido só traz o materialId)
+    Promise.all([listarPedidos(), listarMateriais()])
+      .then(([lista, mats]) => {
         if (ativo) {
           setPedidos(lista);
+          setMateriais(mats);
           setErro("");
         }
       })
@@ -55,19 +54,11 @@ function PedidosPage() {
     return () => {
       ativo = false;
     };
-  }, [recarregar]);
+  }, []);
 
-  async function aceitar(id) {
-    setAAceitar(id);
-    setErro("");
-    try {
-      await aceitarOrcamento(id);
-      setRecarregar((n) => n + 1); // volta a ler a lista com o estado novo
-    } catch (err) {
-      setErro(err.message);
-    } finally {
-      setAAceitar(null);
-    }
+  // Nome do material a partir do id
+  function nomeMaterial(id) {
+    return materiais.find((m) => m.id === id)?.name ?? "—";
   }
 
   return (
@@ -92,28 +83,27 @@ function PedidosPage() {
             return (
               <li key={p.id} className="pd-item">
                 <div>
-                  {/* Ajusta os nomes dos campos ao que a API devolver */}
-                  <strong>{p.fileName ?? `Pedido #${p.id}`}</strong>
+                  {/* Campos da API nova */}
+                  <strong>Pedido #{p.id}</strong>
                   <p className="pd-suave">
-                    {p.materialName ?? "—"} · {formatarData(p.createdAt)}
+                    {nomeMaterial(p.materialId)} · {p.infillPercent}% ·{" "}
+                    {formatarData(p.createdAt)}
                   </p>
+                  {/* Motivo quando o pedido é rejeitado */}
+                  {p.rejectionReason && (
+                    <p className="pd-suave">Motivo: {p.rejectionReason}</p>
+                  )}
                 </div>
 
                 <div className="pd-direita">
-                  <span className="pd-total">{formatarEuro(p.total)}</span>
+                  {/* Preço final se já houver, senão o estimado */}
+                  <span className="pd-total">
+                    {formatarEuro(p.finalPrice ?? p.estimatedPrice)}
+                  </span>
                   <span className={`pd-estado pd-${estado.classe}`}>
                     {estado.texto}
                   </span>
-                  {estado.classe === "orcamentado" && (
-                    <button
-                      type="button"
-                      className="pd-btn"
-                      disabled={aAceitar === p.id}
-                      onClick={() => aceitar(p.id)}
-                    >
-                      {aAceitar === p.id ? "A aceitar..." : "Aceitar orçamento"}
-                    </button>
-                  )}
+                  {/* Botão "Aceitar orçamento" removido: a API não tem essa rota */}
                 </div>
               </li>
             );

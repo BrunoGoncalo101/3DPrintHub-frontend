@@ -1,10 +1,15 @@
-import { get, post } from "./API.js";
+import { get } from "./API.js";
 
-// TODO: confirmar os endereços e os campos com o backend
-export function listarPedidos() {
-  return get("/pedidos");
+// GET /custom-requests
+// ATENÇÃO: o back devolve os pedidos de TODOS os clientes.
+// Aqui fica-se só com os de quem tem sessão, mas isto tem de ser
+// corrigido no back (o front não deve receber pedidos de outros).
+export async function listarPedidos() {
+  const [eu, pedidos] = await Promise.all([
+    get("/users/me"),
+    get("/custom-requests"),
+  ]);
+  return pedidos.filter((p) => p.userId === eu.id);
 }
 
-export function aceitarOrcamento(id) {
-  return post(`/pedidos/${id}/aceitar`, {});
-}
+// NOVO: removido aceitarOrcamento: a API nova não tem rota para o cliente aceitar

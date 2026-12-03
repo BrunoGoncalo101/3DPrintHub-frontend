@@ -26,19 +26,19 @@ function converterCarrinho(resposta) {
   };
 }
 
-// GET /carrinho
+// GET /cart
 export async function obterCarrinho() {
-  return converterCarrinho(await get("/carrinho"));
+  return converterCarrinho(await get("/cart")); 
 }
 
-// POST /carrinho/itens (o back-end soma a quantidade se o item já existir)
+// POST /cart/items (o back-end soma a quantidade se o item já existir)
 export async function adicionarItem({
   produtoId,
   materialId,
   corId,
   quantidade,
 }) {
-  const resposta = await post("/carrinho/itens", {
+  const resposta = await post("/cart/items", { 
     productId: produtoId,
     materialId,
     colorId: corId,
@@ -47,15 +47,15 @@ export async function adicionarItem({
   return converterCarrinho(resposta);
 }
 
-// PATCH /carrinho/itens/{id}
+// PATCH /cart/items/{id}
 export async function mudarQuantidadeItem(id, quantidade) {
-  const resposta = await patch(`/carrinho/itens/${id}`, {
+  const resposta = await patch(`/cart/items/${id}`, { 
     quantity: quantidade,
   });
   return converterCarrinho(resposta);
 }
 
-// DELETE /carrinho/itens/{id}
+// DELETE /cart/items/{id}
 export async function removerItem(id) {
-  return converterCarrinho(await del(`/carrinho/itens/${id}`));
+  return converterCarrinho(await del(`/cart/items/${id}`)); 
 }
