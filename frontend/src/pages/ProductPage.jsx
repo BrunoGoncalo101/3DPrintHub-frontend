@@ -2,9 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Button from "../components/Button.jsx";
 import ProductCard from "../components/ProductCard.jsx";
-import { get } from "../services/API.js";
-import { juntarExtrasProduto } from "../mocks/produtos.js";
-import { juntarExtrasMaterial } from "../mocks/materiais.js";
+import { get, urlImagem } from "../services/API.js";
 import { useCarrinho } from "../context/useCarrinho.js";
 import { useAuth } from "../context/useAuth.js";
 import { QUANTIDADE_MAXIMA } from "../context/CarrinhoContext.js";
@@ -29,7 +27,7 @@ function DetalheProduto({ produto, materiais, produtos }) {
   // O material escolhido decide quais cores aparecem
   const material = materiais.find((m) => m.id === materialId);
   const faltaEscolher = !materialId || !corId;
-  const cor = material?.cores.find((c) => c.id === corId);
+  const cor = material?.colors.find((c) => c.id === corId);
  
   // Outros produtos da mesma categoria (no máximo 4), compara pelo ID.
   const relacionados = produtos
@@ -103,7 +101,7 @@ function DetalheProduto({ produto, materiais, produtos }) {
             {/* Se a imagem falhar, mostra o ⬡ como quando não há imagem */}
             {produto.imageUrl && !imagemFalhou ? (
               <img
-                src={produto.imageUrl}
+                src={urlImagem(produto.imageUrl)} // ALTERADO: junta o endereço da API
                 alt={produto.name}
                 onError={() => setImagemFalhou(true)}
               />
@@ -125,11 +123,11 @@ function DetalheProduto({ produto, materiais, produtos }) {
           {/* category.name e name vêm da API */}
           <p className="produto-categoria">{produto.category?.name}</p>
           <h1>{produto.name}</h1>
-          {/* A avaliação vem dos mocks, só aparece se existir */}
-          {produto.avaliacao && (
+          {/* ALTERADO: a avaliação vem da API (rating), só aparece se existir */}
+          {produto.rating != null && (
             <p className="produto-avaliacao">
-              ★ {produto.avaliacao.toFixed(1)}{" "}
-              <span>({produto.numAvaliacoes} avaliações verificadas)</span>
+              ★ {Number(produto.rating).toFixed(1)}{" "}
+              <span>({produto.ratingCount ?? 0} avaliações verificadas)</span>
             </p>
           )}
           {/* As dimensões vêm da API */}
@@ -163,14 +161,15 @@ function DetalheProduto({ produto, materiais, produtos }) {
           <p className="produto-titulo-opcao">Cor</p>
           {material ? (
             <div className="produto-opcoes">
-              {material.cores.map((c) => (
+              {/* ALTERADO: cores da API (colors, com name) */}
+              {(material.colors ?? []).map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   className={c.id === corId ? "opcao opcao-ativa" : "opcao"}
                   onClick={() => escolherCor(c.id)}
                 >
-                  {c.nome}
+                  {c.name}
                 </button>
               ))}
             </div>
@@ -276,13 +275,12 @@ function CarregarProduto({ id }) {
           category: categorias.find((c) => c.id === p.categoryId),
         });
  
-        // Junta a cada produto e material os extras dos mocks
+        // ALTERADO: tudo vem da API, já não se juntam os mocks
         setDados({
-          produto: juntarExtrasProduto(comCategoria(produto)), 
-          materiais: materiais.map(juntarExtrasMaterial),
+          produto: comCategoria(produto),
+          materiais,
           produtos: (Array.isArray(produtos) ? produtos : produtos.content || [])
-            .map(comCategoria) // NOVO
-            .map(juntarExtrasProduto),
+            .map(comCategoria),
         });
       })
       .catch((e) => {

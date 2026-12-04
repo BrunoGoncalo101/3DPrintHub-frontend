@@ -1,4 +1,4 @@
-import { get, post, patch, del } from "./API.js";
+import { get, post, patch, del, urlImagem } from "./API.js";
 
 // Converte um item da API (CartItemResponse) para o formato usado nas páginas
 function converterItem(item) {
@@ -8,6 +8,7 @@ function converterItem(item) {
     origem: "Catálogo oficial",
     sku: null,
     nome: item.productName,
+    imagem: urlImagem(item.productImageUrl),
     etiqueta: item.materialName,
     precoUnitario: Number(item.unitPrice),
     quantidade: item.quantity,

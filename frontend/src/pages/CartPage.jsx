@@ -21,6 +21,7 @@ export default function CartPage() {
   } = useCarrinho();
   const navigate = useNavigate();
   const [cupao, setCupao] = useState("");
+  const [imagensFalhadas, setImagensFalhadas] = useState([]); // Ids dos itens cuja imagem não carregou
   const [avisoCupao, setAvisoCupao] = useState("");
 
   const { portesGratis, portes, total, iva } = calcularTotais(
@@ -63,7 +64,18 @@ export default function CartPage() {
             {itens.map((item) => (
               <article key={item.id} className="carrinho-item">
                 <div className="carrinho-miniatura">
-                  <span>⬡</span>
+                  {/*  Mostra a imagem do produto; se não houver ou falhar, fica o ⬡ */}
+                  {item.imagem && !imagensFalhadas.includes(item.id) ? (
+                    <img
+                      src={item.imagem}
+                      alt={item.nome}
+                      onError={() =>
+                        setImagensFalhadas((ids) => [...ids, item.id])
+                      }
+                    />
+                  ) : (
+                    <span>⬡</span>
+                  )}
                   <small>{item.etiqueta}</small>
                 </div>
 

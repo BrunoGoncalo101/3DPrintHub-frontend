@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import "../styles/HomePage.css";
 import ProductCard from "../components/ProductCard.jsx";
 import { get } from "../services/API.js";
-import { juntarExtrasProduto } from "../mocks/produtos.js";
 
 // Os 3 números da secção de topo
 const numeros = [
@@ -69,7 +68,7 @@ export default function Home() {
     get("/products?size=100") 
       .then((dados) => {
       const lista = Array.isArray(dados) ? dados : dados.content || [];
-       if (ativo) setProdutos(lista.map(juntarExtrasProduto)); // ALTERADO: dados -> lista
+       if (ativo) setProdutos(lista); // ALTERADO: já não junta os mocks
       })
       .catch((e) => {
         if (ativo) setErro(e.message);

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { get } from "../services/API.js";
-import { juntarExtrasMaterial } from "../mocks/materiais.js";
 import "../styles/MaterialsPage.css";
 
 // Formata o preço por grama (ex.: 0.025 -> "0,025 €")
@@ -24,7 +23,7 @@ export default function MaterialsPage() {
 
     get("/materials") 
       .then((dados) => {
-        if (ativo) setMateriais(dados.map(juntarExtrasMaterial)); // junta os extras dos mocks
+        if (ativo) setMateriais(dados); // Tudo vem da API, sem mocks
       })
       .catch((e) => {
         if (ativo) setErro(e.message);
@@ -69,18 +68,19 @@ export default function MaterialsPage() {
               {materiais.map((material) => (
                 <tr key={material.id}>
                   <td>
-                    {/* Name e pricePerGram vêm da API */}
+                    {/* Todos os campos vêm da API */}
                     <strong>{material.name}</strong>
                     <span className="materiais-descricao">
-                      {material.descricao}
+                      {material.description}
                     </span>
                   </td>
                   <td>{formatarPreco(material.pricePerGram)}</td>
                   <td>{material.density.toLocaleString("pt-PT")} g/cm³</td>
-                  <td>{material.temperatura}</td>
-                  <td>{material.resistencia}</td>
-                  <td>{material.indicadoPara}</td>
-                  <td>{material.cores.map((cor) => cor.nome).join(", ")}</td>
+                  {/* Nomes dos campos da API */}
+                  <td>{material.printTemperature}</td>
+                  <td>{material.strength}</td>
+                  <td>{material.recommendedFor}</td>
+                  <td>{(material.colors ?? []).map((cor) => cor.name).join(", ")}</td>
                 </tr>
               ))}
             </tbody>
