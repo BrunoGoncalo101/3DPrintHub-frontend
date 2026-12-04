@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import ProductCard from "../components/ProductCard.jsx";
 import { get } from "../services/API.js";
-import { juntarExtrasProduto } from "../mocks/produtos.js";
 import "../styles/CatalogoPage.css";
 
 const TODAS = "Todos os Artigos";
@@ -30,7 +29,7 @@ function ordenar(lista, ordem) {
   if (ordem === "preco-asc") copia.sort((a, b) => a.basePrice - b.basePrice);
   if (ordem === "preco-desc") copia.sort((a, b) => b.basePrice - a.basePrice);
   if (ordem === "avaliacao")
-    copia.sort((a, b) => (b.avaliacao || 0) - (a.avaliacao || 0));
+    copia.sort((a, b) => (b.rating || 0) - (a.rating || 0)); // avaliacao -> rating
   if (ordem === "nome")
     copia.sort((a, b) => a.name.localeCompare(b.name, "pt"));
 
@@ -43,7 +42,7 @@ function normalizar(texto) {
 }
 
 export default function CatalogoPage() {
-  // NOVO (tarefa 92): estados do pedido à API
+  // Estados do pedido à API
   const [produtos, setProdutos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -70,7 +69,7 @@ export default function CatalogoPage() {
           category: categoriasApi.find((c) => c.id === produto.categoryId),
         }));
 
-        if (ativo) setProdutos(comCategoria.map(juntarExtrasProduto));
+        if (ativo) setProdutos(comCategoria); // Já não junta os mocks
       })
       .catch((e) => {
         if (ativo) setErro(e.message);

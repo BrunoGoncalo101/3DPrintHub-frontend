@@ -1,29 +1,28 @@
-import { useState } from "react"; // NOVO (tarefa 117)
+import { useState } from "react"; 
 import { Link, useNavigate } from "react-router-dom";
 import "./ProductCard.css";
-import { API_URL } from "../services/API";
+import { urlImagem } from "../services/API";
 
 // Formata um número como preço em euros
 function formatarPreco(valor) {
   return valor.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
 }
 
-// O produto junta os dados da API (name, description, basePrice, imageUrl, dimensions) com os extras dos mocks (material, avaliacao, alturaCamada, precoAntigo)
+// Todos os campos vêm da API (name, description, basePrice, imageUrl,
+// material, rating, ratingCount, layerHeight, oldPrice)
 export default function ProductCard({ produto }) {
   const navigate = useNavigate();
   const [imagemFalhou, setImagemFalhou] = useState(false); // Fica true se a imagem não carregar.
-  const urlImagem = produto.imageUrl && !produto.imageUrl.startsWith("http")
-  ? `${API_URL}${produto.imageUrl}`
-  : produto.imageUrl
+  const imagem = urlImagem(produto.imageUrl); 
   
   return (
     <article className="cartao-produto">
       <div className="cartao-imagem">
         <span className="cartao-material">{produto.material}</span>
         {/* Se a imagem falhar, mostra o ⬡ como quando não há imagem */}
-        {produto.imageUrl && !imagemFalhou ? (
+        {imagem && !imagemFalhou ? (
           <img
-            src={urlImagem}
+            src={imagem}
             alt={produto.name}
             onError={() => setImagemFalhou(true)}
           />
@@ -31,35 +30,34 @@ export default function ProductCard({ produto }) {
           <span className="cartao-sem-imagem">⬡</span>
         )}
       </div>
-
       <div className="cartao-info">
-        {/* Só aparece se o produto tiver extras nos mocks */}
-        {produto.avaliacao && (
+        {/* Avaliação e altura da camada vêm da API (só aparecem se existirem) */}
+        {produto.rating != null && (
           <div className="cartao-detalhes">
             <span>
-              ★ {produto.avaliacao.toFixed(1)} ({produto.numAvaliacoes})
+              ★ {Number(produto.rating).toFixed(1)} ({produto.ratingCount ?? 0})
             </span>
-            <span className="cartao-camada">
-              {produto.alturaCamada.toFixed(2)}mm
-            </span>
+            {produto.layerHeight != null && (
+              <span className="cartao-camada">
+                {Number(produto.layerHeight).toFixed(2)}mm
+              </span>
+            )}
           </div>
         )}
-
         <Link to={`/produtos/${produto.id}`} className="cartao-nome">
           {produto.name}
         </Link>
         <p className="cartao-descricao">{produto.description}</p>
-
         <div className="cartao-rodape">
           <p className="cartao-preco">
             {formatarPreco(produto.basePrice)}
-            {produto.precoAntigo && (
+            {/* precoAntigo -> oldPrice (vem da API) */}
+            {produto.oldPrice != null && (
               <span className="cartao-preco-antigo">
-                {formatarPreco(produto.precoAntigo)}
+                {formatarPreco(Number(produto.oldPrice))}
               </span>
             )}
           </p>
-
           {/* O carrinho precisa de material e cor, que se escolhem na página do produto */}
           <button
             type="button"

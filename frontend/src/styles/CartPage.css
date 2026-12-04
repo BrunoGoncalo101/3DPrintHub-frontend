@@ -60,6 +60,14 @@
   border-radius: var(--raio);
 }
 
+/* NOVO: imagem do produto no carrinho */
+.carrinho-miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--raio);
+}
+
 .carrinho-miniatura small {
   position: absolute;
   right: 4px;

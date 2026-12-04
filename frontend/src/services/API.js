@@ -54,3 +54,10 @@ export const patch = (caminho, corpo) =>
 
 export const postForm = (caminho, formData) =>
   pedido(caminho, { method: "POST", body: formData });
+
+// As imagens vêm do back como "/images/...": junta o endereço da API.
+// Se já for um endereço completo (http...), fica igual. Sem imagem devolve null.
+export function urlImagem(caminho) {
+  if (!caminho) return null;
+  return caminho.startsWith("http") ? caminho : `${API_URL}${caminho}`;
+}
