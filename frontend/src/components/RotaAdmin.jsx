@@ -1,11 +1,14 @@
 import { Navigate } from "react-router-dom";
-import { useAdmin } from "../context/useAdmin.js";
+import { useAuth } from "../context/useAuth.js";
 
-// Só deixa ver as páginas de admin com o "modo admin" ligado (provisório).
+// Só deixa ver as páginas de admin a quem tem sessão com perfil ADMIN.
 export default function RotaAdmin({ children }) {
-  const { modoAdmin } = useAdmin();
+  const { autenticado, eAdmin } = useAuth();
 
-  if (!modoAdmin) {
+  if (!autenticado) {
+    return <Navigate to="/login" replace />;
+  }
+  if (!eAdmin) {
     return <Navigate to="/" replace />;
   }
   return children;

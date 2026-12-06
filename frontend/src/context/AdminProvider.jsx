@@ -24,19 +24,12 @@ function guardar(chave, valor) {
 }
 
 export default function AdminProvider({ children }) {
-  const [modoAdmin, setModoAdmin] = useState(() =>
-    lerGuardado("modoAdmin", false),
-  );
+
   // Alterações feitas pelo admin por cima dos dados de exemplo
   const [estados, setEstados] = useState(() => lerGuardado("adminEstados", {}));
   const [decisoes, setDecisoes] = useState(() =>
     lerGuardado("adminDecisoes", {}),
   );
-
-  function alterarModoAdmin(ativo) {
-    guardar("modoAdmin", ativo);
-    setModoAdmin(ativo);
-  }
 
   // Encomendas com as alterações já aplicadas
   const encomendas = encomendasAdmin.map((e) => ({
@@ -71,8 +64,6 @@ export default function AdminProvider({ children }) {
   return (
     <AdminContext.Provider
       value={{
-        modoAdmin,
-        alterarModoAdmin,
         encomendas,
         mudarEstado,
         ficheiros,

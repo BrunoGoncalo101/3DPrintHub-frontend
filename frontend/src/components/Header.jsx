@@ -1,28 +1,28 @@
 import logo from "../assets/logo.png";
 import { useCarrinho } from "../context/useCarrinho.js";
 import "./Header.css";
-import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
-import { useAdmin } from "../context/useAdmin.js";
 import NotificationBell from "./NotificationBell.jsx"; // NOVO (tarefa 115)
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 
 export default function Header() {
   // Número de artigos no carrinho (muda sempre que se adiciona ou remove)
   const { totalItens } = useCarrinho();
-  const { autenticado, terminarSessao } = useAuth();
-  const { modoAdmin, alterarModoAdmin } = useAdmin();
-  const navigate = useNavigate();
+const { autenticado, eAdmin, terminarSessao } = useAuth();
+const navigate = useNavigate();
+const { pathname } = useLocation();
 
-  function sair() {
-    terminarSessao();
-    navigate("/");
-  }
+// O menu de admin só aparece a administradores, dentro das páginas /admin
+const emAdmin = eAdmin && pathname.startsWith("/admin");
 
-  // PROVISÓRIO: liga e desliga o modo admin sem API (ver AdminProvider)
-  function alternarAdmin() {
-    alterarModoAdmin(!modoAdmin);
-    navigate(modoAdmin ? "/" : "/admin/encomendas");
-  }
+function sair() {
+  terminarSessao();
+  navigate("/");
+}
+
+function alternarAdmin() {
+  navigate(emAdmin ? "/" : "/admin/encomendas");
+}
   return (
     <header className="cabecalho">
       <div className="cabecalho-topo">
@@ -33,16 +33,18 @@ export default function Header() {
             <p className="marca-slogan">Tecnologia aditiva</p>
           </div>
         </Link>
-        {modoAdmin && <span className="marca-admin">Admin</span>}
+        {emAdmin && <span className="marca-admin">Admin</span>}
 
-        <button
-          type="button"
-          className="auth-botao auth-botao-contorno botao-modo-admin"
-          onClick={alternarAdmin}
-          title="Botão provisório, sem API: sai quando houver login com perfil de admin"
-        >
-          {modoAdmin ? "Sair do modo admin" : "Modo admin"}
-        </button>
+{/* O botão só aparece a quem tem perfil ADMIN */}
+{eAdmin && (
+  <button
+    type="button"
+    className="auth-botao auth-botao-contorno botao-modo-admin"
+    onClick={alternarAdmin}
+  >
+    {emAdmin ? "Sair do modo admin" : "Modo admin"}
+  </button>
+)}
 
         {/* O sino só aparece com sessão iniciada */}
         {autenticado && <NotificationBell />}
@@ -71,7 +73,7 @@ export default function Header() {
       </div>
 
       <nav className="cabecalho-menu">
-        {modoAdmin ? (
+        {emAdmin ? (
           <>
             <NavLink to="/admin/encomendas">Lista de Encomendas</NavLink>
             <NavLink to="/admin/ficheiros">Ficheiros</NavLink>
