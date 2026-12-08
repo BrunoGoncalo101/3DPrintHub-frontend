@@ -1,19 +1,23 @@
-// Classe de cor de cada estado da API na lista de admin
-const CLASSES_ESTADO = {
-  PENDING_PAYMENT: "admin-estado-pendente",
-  PAID: "admin-estado-analise",
-  PRINTING: "admin-estado-producao",
-  COMPLETED: "admin-estado-envio",
-  SHIPPED: "admin-estado-concluido",
-  CANCELLED: "admin-estado-rejeitado",
+// Texto e cor de cada estado da API, na lista e no detalhe de admin
+const ESTADOS_ADMIN = {
+  PENDING_PAYMENT: { rotulo: "Por pagar", classe: "admin-estado-pendente" },
+  PAID: { rotulo: "Paga", classe: "admin-estado-analise" },
+  PRINTING: { rotulo: "Em Produção", classe: "admin-estado-producao" },
+  COMPLETED: { rotulo: "Pronto Envio", classe: "admin-estado-envio" },
+  SHIPPED: { rotulo: "Enviada", classe: "admin-estado-concluido" },
+  CANCELLED: { rotulo: "Cancelada", classe: "admin-estado-rejeitado" },
 };
 
-export function classeEstadoAdmin(estado) {
-  return CLASSES_ESTADO[estado] ?? "admin-estado-pendente";
+export function rotuloEstado(estado) {
+  return ESTADOS_ADMIN[estado]?.rotulo ?? String(estado ?? "—");
 }
 
-// Estados para onde o back-end deixa passar a partir de cada estado
-const TRANSICOES = {
+export function classeEstadoAdmin(estado) {
+  return ESTADOS_ADMIN[estado]?.classe ?? "admin-estado-pendente";
+}
+
+// Transições permitidas pela API (PATCH /admin/orders/{id}/state)
+export const TRANSICOES = {
   PENDING_PAYMENT: ["PAID", "CANCELLED"],
   PAID: ["PRINTING", "CANCELLED"],
   PRINTING: ["COMPLETED"],
@@ -22,15 +26,11 @@ const TRANSICOES = {
   CANCELLED: [],
 };
 
-export function proximosEstados(estado) {
-  return TRANSICOES[estado] ?? [];
-}
-
-// Texto do botão que leva a cada estado
-export const ROTULOS_ACAO = {
+// Texto do botão para cada estado de destino
+export const ROTULO_ACAO = {
   PAID: "Marcar como paga",
-  PRINTING: "Iniciar impressão",
-  COMPLETED: "Marcar como concluída",
+  PRINTING: "Iniciar Impressão",
+  COMPLETED: "Pronto p/ Expedição",
   SHIPPED: "Marcar como enviada",
-  CANCELLED: "Cancelar encomenda",
+  CANCELLED: "Cancelar",
 };

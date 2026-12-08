@@ -839,3 +839,7 @@
     grid-template-columns: 1fr;
   }
 }
+.admin-historico { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.admin-historico li { display: flex; justify-content: space-between; gap: 12px; }
+.admin-preco { display: grid; gap: 6px; margin-bottom: 12px; }
+.admin-preco input { max-width: 200px; padding: 10px 12px; border-radius: 8px; border: 1px solid #232b40; background: #1a2032; color: inherit; }
