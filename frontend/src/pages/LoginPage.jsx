@@ -22,8 +22,8 @@ function LoginPage() {
     setErro("");
     setASubmeter(true);
     try {
-      const token = await login(email, password);
-      guardarSessao(token);
+      const { token, perfil } = await login(email, password);
+      guardarSessao(token, perfil);
       navigate(destino, { replace: true });
     } catch (err) {
       setErro(err.message);

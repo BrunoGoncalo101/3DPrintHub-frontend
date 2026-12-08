@@ -6,8 +6,8 @@
 /* Linha de cima: marca à esquerda, carrinho à direita */
 .cabecalho-topo {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   height: 44px;
   padding: 0 24px;
   border-bottom: 1px solid var(--cor-borda);
@@ -17,6 +17,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-right: auto; /* empurra o carrinho e a sessão para a direita */
 }
 
 .marca-logo {
@@ -177,9 +178,14 @@
   }
 }
 
-/* Modo admin provisório: etiqueta junto à marca e botão para entrar/sair */
+/* Modo admin: etiqueta junto à marca e botão para entrar/sair */
+.marca:has(+ .marca-admin) {
+  margin-right: 0; /* é a etiqueta que empurra o resto para a direita */
+}
+
 .marca-admin {
-  margin-left: 8px;
+  margin-left: -4px;
+  margin-right: auto;
   padding: 2px 8px;
   font-family: monospace;
   font-size: 10px;
@@ -192,8 +198,6 @@
 }
 
 .botao-modo-admin {
-  margin-left: auto;
-  margin-right: 12px;
   padding: 3px 10px;
   font-size: 12px;
 }

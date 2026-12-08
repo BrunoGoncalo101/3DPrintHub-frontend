@@ -1,10 +1,10 @@
 import { useState } from "react";
 import AdminContext from "./AdminContext.js";
+import { useAuth } from "./useAuth.js";
 import { encomendasAdmin, ficheirosPendentes } from "../mocks/admin.js";
 
-// PROVISÓRIO: o "modo admin" é só um interruptor guardado no browser, sem API.
-// Quando houver login com perfil ADMIN (registo/login via API), isto é
-// substituído pelo perfil do utilizador e o botão deixa de aparecer aos clientes.
+// O "modo admin" só pode ser ligado por quem fez login com uma conta ADMIN.
+// Os dados desta área ainda são de exemplo (mocks), sem API.
 
 function lerGuardado(chave, valorInicial) {
   try {
@@ -24,9 +24,12 @@ function guardar(chave, valor) {
 }
 
 export default function AdminProvider({ children }) {
-  const [modoAdmin, setModoAdmin] = useState(() =>
+  const { admin } = useAuth();
+  const [modoLigado, setModoLigado] = useState(() =>
     lerGuardado("modoAdmin", false),
   );
+  // Sem conta admin o modo fica sempre desligado, mesmo que tenha ficado guardado
+  const modoAdmin = admin && modoLigado;
   // Alterações feitas pelo admin por cima dos dados de exemplo
   const [estados, setEstados] = useState(() => lerGuardado("adminEstados", {}));
   const [decisoes, setDecisoes] = useState(() =>
@@ -35,7 +38,7 @@ export default function AdminProvider({ children }) {
 
   function alterarModoAdmin(ativo) {
     guardar("modoAdmin", ativo);
-    setModoAdmin(ativo);
+    setModoLigado(ativo);
   }
 
   // Encomendas com as alterações já aplicadas
