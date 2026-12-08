@@ -9,7 +9,7 @@ import NotificationBell from "./NotificationBell.jsx"; // NOVO (tarefa 115)
 export default function Header() {
   // Número de artigos no carrinho (muda sempre que se adiciona ou remove)
   const { totalItens } = useCarrinho();
-  const { autenticado, terminarSessao } = useAuth();
+  const { autenticado, admin, terminarSessao } = useAuth();
   const { modoAdmin, alterarModoAdmin } = useAdmin();
   const navigate = useNavigate();
 
@@ -35,14 +35,16 @@ export default function Header() {
         </Link>
         {modoAdmin && <span className="marca-admin">Admin</span>}
 
-        <button
-          type="button"
-          className="auth-botao auth-botao-contorno botao-modo-admin"
-          onClick={alternarAdmin}
-          title="Botão provisório, sem API: sai quando houver login com perfil de admin"
-        >
-          {modoAdmin ? "Sair do modo admin" : "Modo admin"}
-        </button>
+        {/* O botão só aparece a quem entrou com uma conta de administrador */}
+        {admin && (
+          <button
+            type="button"
+            className="auth-botao auth-botao-contorno botao-modo-admin"
+            onClick={alternarAdmin}
+          >
+            {modoAdmin ? "Sair do modo admin" : "Modo admin"}
+          </button>
+        )}
 
         {/* O sino só aparece com sessão iniciada */}
         {autenticado && <NotificationBell />}

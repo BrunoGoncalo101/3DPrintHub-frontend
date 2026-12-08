@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../components/Button.jsx";
+import { useAuth } from "../context/useAuth.js";
 import { useCarrinho } from "../context/useCarrinho.js";
-import { criarEncomenda } from "../services/encomendasService.js";
+import {
+  criarEncomenda,
+  criarEncomendaConvidado,
+} from "../services/encomendasService.js";
 import { calcularTotais, formatarPreco } from "../utils/precos.js";
 import {
   mascararCodigoPostal,
@@ -94,6 +98,7 @@ function Campo({ id, rotulo, valor, aoMudar, erro, extra, ...resto }) {
 }
 
 export default function CheckoutPage() {
+  const { autenticado } = useAuth();
   const { itens, subtotal, limpar } = useCarrinho();
   const [dados, setDados] = useState(DADOS_VAZIOS);
   const [tipoCliente, setTipoCliente] = useState("particular");
@@ -103,6 +108,7 @@ export default function CheckoutPage() {
   const [confirmacao, setConfirmacao] = useState(null);
   const [aEnviar, setAEnviar] = useState(false);
   const [erroApi, setErroApi] = useState("");
+  const [imagensFalhadas, setImagensFalhadas] = useState([]); // Ids dos itens cuja imagem não carregou
 
   const { portesGratis, portes, total, iva } = calcularTotais(
     subtotal,
@@ -122,9 +128,17 @@ export default function CheckoutPage() {
     setAEnviar(true);
 
     try {
-      // A API cria a encomenda com o carrinho e devolve o número
+      // Com sessão a API usa o carrinho dela; sem sessão enviamos os artigos
       const moradaEntrega = `${dados.nome.trim()}, ${dados.morada.trim()}, ${dados.codigoPostal.trim()} ${dados.localidade.trim()}`;
-      const encomenda = await criarEncomenda(moradaEntrega);
+      const encomenda = autenticado
+        ? await criarEncomenda(moradaEntrega)
+        : await criarEncomendaConvidado({
+            nome: dados.nome.trim(),
+            email: dados.email.trim(),
+            telemovel: dados.telemovel.trim(),
+            moradaEntrega,
+            itens,
+          });
 
       setConfirmacao({
         numero: encomenda.numero,
@@ -207,6 +221,11 @@ export default function CheckoutPage() {
               <span>01.</span> Dados de Envio &amp; Entrega
             </legend>
             <p className="checkout-zona">Portugal Continental &amp; Ilhas</p>
+            {!autenticado && (
+              <p className="checkout-nota">
+                A comprar como convidado, sem conta.
+              </p>
+            )}
 
             <Campo
               id="nome"
@@ -412,7 +431,20 @@ export default function CheckoutPage() {
           <ul className="checkout-itens">
             {itens.map((item) => (
               <li key={item.id}>
-                <div className="checkout-miniatura">⬡</div>
+                <div className="checkout-miniatura">
+                  {/* Mostra a imagem do produto; se não houver ou falhar, fica o ⬡ */}
+                  {item.imagem && !imagensFalhadas.includes(item.id) ? (
+                    <img
+                      src={item.imagem}
+                      alt={item.nome}
+                      onError={() =>
+                        setImagensFalhadas((ids) => [...ids, item.id])
+                      }
+                    />
+                  ) : (
+                    "⬡"
+                  )}
+                </div>
                 <div>
                   <p className="checkout-item-nome">{item.nome}</p>
                   <p className="checkout-item-info">

@@ -4,7 +4,6 @@ import Button from "../components/Button.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import { get, urlImagem } from "../services/API.js";
 import { useCarrinho } from "../context/useCarrinho.js";
-import { useAuth } from "../context/useAuth.js";
 import { QUANTIDADE_MAXIMA } from "../context/CarrinhoContext.js";
 import "../styles/ProductPage.css";
  
@@ -18,7 +17,6 @@ function DetalheProduto({ produto, materiais, produtos }) {
   const [corId, setCorId] = useState(null);
   const [quantidade, setQuantidade] = useState(1);
   const { adicionar } = useCarrinho();
-  const { autenticado } = useAuth();
   const navigate = useNavigate();
   const [adicionado, setAdicionado] = useState(false);
   const [erroCarrinho, setErroCarrinho] = useState("");
@@ -59,18 +57,18 @@ function DetalheProduto({ produto, materiais, produtos }) {
     setAdicionado(false);
     setErroCarrinho("");
  
-    // O carrinho é de cada cliente, por isso é preciso ter sessão
-    if (!autenticado) {
-      setErroCarrinho("Inicia sessão para adicionar ao carrinho.");
-      return false;
-    }
- 
     // A API soma a quantidade se o produto, o material e a cor já estiverem no carrinho
     const erro = await adicionar({
       produtoId: produto.id,
       materialId: material.id,
       corId: cor.id,
       quantidade,
+      // Sem sessão o carrinho fica no browser, por isso guarda também estes dados
+      nome: produto.name,
+      imagem: urlImagem(produto.imageUrl),
+      nomeMaterial: material.name,
+      nomeCor: cor.name,
+      precoUnitario: Number(produto.basePrice),
     });
  
     if (erro) {
@@ -223,7 +221,7 @@ function DetalheProduto({ produto, materiais, produtos }) {
  
           {erroCarrinho && (
             <p className="produto-aviso" role="alert">
-              {erroCarrinho} {!autenticado && <Link to="/login">Entrar</Link>}
+              {erroCarrinho}
             </p>
           )}
  
