@@ -1,8 +1,14 @@
 import { get, post } from "./API.js";
 
 // O número é o id que a API devolve (ex.: 12 -> 3DH-000012)
-function numeroEncomenda(id) {
+export function numeroEncomenda(id) {
   return `3DH-${String(id).padStart(6, "0")}`;
+}
+
+// O contrário: 3DH-000012 -> 12 (ou null se o número não for válido)
+export function idEncomenda(numero) {
+  const id = Number(String(numero).replace("3DH-", ""));
+  return Number.isInteger(id) && id >= 1 ? id : null;
 }
 
 function converterEncomenda(encomenda) {
@@ -67,8 +73,8 @@ export async function listarEncomendas() {
 // GET /orders/{id}
 // O número da encomenda (3DH-000012) é o id com zeros à frente.
 export async function obterEncomenda(numero) {
-  const id = Number(String(numero).replace("3DH-", ""));
-  if (!Number.isInteger(id) || id < 1) {
+  const id = idEncomenda(numero);
+  if (id === null) {
     throw Object.assign(new Error("Encomenda não encontrada."), {
       status: 404,
     });
