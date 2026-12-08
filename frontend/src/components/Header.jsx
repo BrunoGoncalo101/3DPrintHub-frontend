@@ -18,7 +18,7 @@ export default function Header() {
     navigate("/");
   }
 
-  // PROVISÓRIO: liga e desliga o modo admin sem API (ver AdminProvider)
+  // Liga e desliga o modo admin (o botão só aparece a contas de administrador)
   function alternarAdmin() {
     alterarModoAdmin(!modoAdmin);
     navigate(modoAdmin ? "/" : "/admin/encomendas");
