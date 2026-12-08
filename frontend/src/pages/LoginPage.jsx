@@ -13,7 +13,6 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mostrarPassword, setMostrarPassword] = useState(false);
-  const [lembrar, setLembrar] = useState(false);
   const [erro, setErro] = useState("");
   const [aSubmeter, setASubmeter] = useState(false);
 
@@ -89,29 +88,10 @@ function LoginPage() {
             </div>
           </div>
 
-          <div className="login-opcoes">
-            <label className="login-check">
-              <input
-                type="checkbox"
-                checked={lembrar}
-                onChange={(e) => setLembrar(e.target.checked)}
-              />
-              Lembrar sessão (30 dias)
-            </label>
-            <a href="#">Esqueci-me da palavra-passe</a>
-          </div>
-
           <button type="submit" className="login-btn" disabled={aSubmeter}>
             {aSubmeter ? "A entrar..." : "Entrar na Conta →"}
           </button>
         </form>
-
-        <div className="login-divisor">OU AUTENTICAR COM</div>
-
-        <div className="login-sociais">
-          <button type="button">Google</button>
-          <button type="button">GitHub</button>
-        </div>
 
         <p className="login-registo">
           Ainda não tens conta? <Link to="/registo">Regista-te</Link>

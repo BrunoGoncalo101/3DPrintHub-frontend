@@ -99,12 +99,6 @@ export default function CartPage() {
                     <button type="button" onClick={() => remover(item.id)}>
                       Remover
                     </button>
-                    {/* Ainda sem ação real */}
-                    <button type="button" disabled title="Em breve">
-                      {item.tipo === "upload"
-                        ? "Ver log de fatiamento"
-                        : "Ajustar parâmetros"}
-                    </button>
                   </div>
                 </div>
 
