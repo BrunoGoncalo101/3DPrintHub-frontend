@@ -142,7 +142,7 @@ export default function CheckoutPage() {
 
       setConfirmacao({
         numero: encomenda.numero,
-        total, // o total que o cliente viu (com portes), a API só soma os artigos
+        total: encomenda.total, // o total guardado pela API (artigos + portes)
         email: dados.email.trim(),
       });
       limpar(); // o back-end já esvaziou o carrinho
