@@ -398,9 +398,9 @@ export default function CheckoutPage() {
                 onChange={(e) => setAceitou(e.target.checked)}
               />
               <span>
-                Concordo com os <a href="#termos">Termos de Produção Aditiva</a>{" "}
-                e com a <a href="#nda">política de confidencialidade (NDA)</a>{" "}
-                para proteção integral de ficheiros CAD/STL proprietários.
+                Concordo com os Termos de Produção Aditiva e com a política de
+                confidencialidade (NDA) para proteção integral de ficheiros
+                CAD/STL proprietários.
               </span>
             </label>
             {erros.termos && <p className="checkout-erro">{erros.termos}</p>}
