@@ -15,6 +15,13 @@ export function validarCodigoPostal(valor) {
   return /^\d{4}-\d{3}$/.test(valor.trim());
 }
 
+// Máscara do código postal: só aceita 7 números e põe o hífen sozinho (0000-000)
+export function mascararCodigoPostal(valor) {
+  const numeros = valor.replace(/\D/g, "").slice(0, 7);
+  if (numeros.length <= 4) return numeros;
+  return `${numeros.slice(0, 4)}-${numeros.slice(4)}`;
+}
+
 // NIF português: 9 dígitos, o último é um dígito de controlo
 export function validarNif(valor) {
   const nif = valor.replace(/\s/g, "");

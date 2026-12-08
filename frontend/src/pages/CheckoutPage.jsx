@@ -5,6 +5,7 @@ import { useCarrinho } from "../context/useCarrinho.js";
 import { criarEncomenda } from "../services/encomendasService.js";
 import { calcularTotais, formatarPreco } from "../utils/precos.js";
 import {
+  mascararCodigoPostal,
   validarCodigoPostal,
   validarEmail,
   validarNif,
@@ -249,8 +250,12 @@ export default function CheckoutPage() {
                 id="codigoPostal"
                 rotulo="Código Postal"
                 placeholder="0000-000"
+                inputMode="numeric"
+                maxLength={8}
                 valor={dados.codigoPostal}
-                aoMudar={mudarCampo}
+                aoMudar={(campo, valor) =>
+                  mudarCampo(campo, mascararCodigoPostal(valor))
+                }
                 erro={erros.codigoPostal}
                 autoComplete="postal-code"
               />
