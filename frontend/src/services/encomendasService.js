@@ -1,9 +1,13 @@
-import { post } from "./API.js";
+import { get, post } from "./API.js";
 
 // O número é o id que a API devolve (ex.: 12 -> 3DH-000012)
+function numeroEncomenda(id) {
+  return `3DH-${String(id).padStart(6, "0")}`;
+}
+
 function converterEncomenda(encomenda) {
   return {
-    numero: `3DH-${String(encomenda.id).padStart(6, "0")}`,
+    numero: numeroEncomenda(encomenda.id),
     total: Number(encomenda.total),
   };
 }
@@ -43,4 +47,49 @@ export async function criarEncomendaConvidado({
   });
 
   return converterEncomenda(encomenda);
+}
+
+// GET /orders
+// Encomendas de quem tem sessão, da mais recente para a mais antiga.
+// "artigos" é o número de linhas da encomenda (um produto/material/cor cada).
+export async function listarEncomendas() {
+  const encomendas = await get("/orders");
+
+  return encomendas.map((e) => ({
+    numero: numeroEncomenda(e.id),
+    estado: e.status,
+    data: e.createdAt,
+    artigos: e.itemCount,
+    total: Number(e.total),
+  }));
+}
+
+// GET /orders/{id}
+// O número da encomenda (3DH-000012) é o id com zeros à frente.
+export async function obterEncomenda(numero) {
+  const id = Number(String(numero).replace("3DH-", ""));
+  if (!Number.isInteger(id) || id < 1) {
+    throw Object.assign(new Error("Encomenda não encontrada."), {
+      status: 404,
+    });
+  }
+
+  const { order } = await get(`/orders/${id}`);
+
+  return {
+    numero: numeroEncomenda(order.id),
+    estado: order.status,
+    data: order.createdAt,
+    morada: order.shippingAddress,
+    subtotal: Number(order.subtotal),
+    portes: Number(order.shippingCost),
+    total: Number(order.total),
+    itens: order.lines.map((linha, indice) => ({
+      id: indice,
+      nome: linha.productName,
+      detalhes: `${linha.materialName} · ${linha.colorName}`,
+      quantidade: linha.quantity,
+      precoUnitario: Number(linha.unitPrice),
+    })),
+  };
 }
