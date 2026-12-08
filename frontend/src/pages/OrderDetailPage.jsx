@@ -1,25 +1,56 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { FASES, encomendas } from "../mocks/encomendas.js";
+import { obterEncomenda, referencia } from "../services/encomendasService.js";
 import {
+  FASES,
   classeEstado,
   formatarData,
+  ivaIncluido,
   nomeEstado,
-  totaisEncomenda,
+  posicaoFase,
 } from "../utils/encomendas.js";
 import { formatarPreco } from "../utils/precos.js";
 import "../styles/OrdersPage.css";
 
 export default function OrderDetailPage() {
+  // Na rota, este valor é o id da encomenda (ex.: 12)
   const { numero } = useParams();
 
-  const encomenda = encomendas.find((e) => e.numero === numero);
+  const [dados, setDados] = useState(null);
+  const [aCarregar, setACarregar] = useState(true);
+  const [erro, setErro] = useState("");
 
-  if (!encomenda) {
+  useEffect(() => {
+    let ativo = true;
+    obterEncomenda(numero)
+      .then((resposta) => {
+        if (ativo) setDados(resposta);
+      })
+      .catch((err) => {
+        if (ativo) setErro(err.message);
+      })
+      .finally(() => {
+        if (ativo) setACarregar(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [numero]);
+
+  if (aCarregar) {
+    return (
+      <section className="encomendas">
+        <p className="encomendas-subtitulo">A carregar...</p>
+      </section>
+    );
+  }
+
+  if (erro || !dados) {
     return (
       <section className="encomendas">
         <h1>Encomenda não encontrada</h1>
         <div className="encomendas-vazio">
-          <p>Não existe nenhuma encomenda com a referência {numero}.</p>
+          <p>{erro || `Não existe nenhuma encomenda com a referência ${numero}.`}</p>
           <Link to="/encomendas" className="encomendas-link">
             ← Voltar às minhas encomendas
           </Link>
@@ -28,8 +59,18 @@ export default function OrderDetailPage() {
     );
   }
 
-  const { subtotal, portesGratis, portes, total, iva } =
-    totaisEncomenda(encomenda);
+  const encomenda = dados.order ?? dados;
+  const linhas = encomenda.lines ?? [];
+  const cancelada = encomenda.status === "CANCELLED";
+  const posicao = posicaoFase(encomenda.status);
+
+  const subtotal = Number(encomenda.subtotal);
+  const portes = Number(encomenda.shippingCost);
+  const total = Number(encomenda.total);
+
+  let pagamento = "Paga";
+  if (cancelada) pagamento = "Cancelada";
+  else if (encomenda.status === "PENDING_PAYMENT") pagamento = "Por pagar";
 
   return (
     <section className="encomendas">
@@ -38,42 +79,40 @@ export default function OrderDetailPage() {
       </Link>
 
       <div className="detalhe-titulo">
-        <h1>Encomenda #{encomenda.numero}</h1>
-        <span className={`estado ${classeEstado(encomenda)}`}>
-          {nomeEstado(encomenda)}
+        <h1>Encomenda #{referencia(encomenda.id)}</h1>
+        <span className={`estado ${classeEstado(encomenda.status)}`}>
+          {nomeEstado(encomenda.status)}
         </span>
       </div>
       <p className="encomendas-subtitulo">
-        Feita a {formatarData(encomenda.data)}
+        Feita a {formatarData(encomenda.createdAt)}
       </p>
 
       <div className="detalhe-cartao">
         <div className="detalhe-cartao-topo">
           <h2>Estado da Encomenda</h2>
           <span className="encomendas-etiqueta">
-            {encomenda.cancelada
+            {cancelada
               ? "Cancelada"
-              : `Fase ${encomenda.fase + 1} de ${FASES.length}`}
+              : `Fase ${posicao + 1} de ${FASES.length}`}
           </span>
         </div>
 
         <ol className="fases">
-          {FASES.map((nome, indice) => {
+          {FASES.map((fase, indice) => {
             let classe = "fase";
-            if (!encomenda.cancelada && indice < encomenda.fase) {
+            if (!cancelada && indice < posicao) {
               classe += " fase-feita";
-            } else if (!encomenda.cancelada && indice === encomenda.fase) {
+            } else if (!cancelada && indice === posicao) {
               classe += " fase-atual";
             }
 
             return (
-              <li key={nome} className={classe}>
+              <li key={fase.estado} className={classe}>
                 <span className="fase-bolinha">
-                  {!encomenda.cancelada && indice < encomenda.fase
-                    ? "✓"
-                    : indice + 1}
+                  {!cancelada && indice < posicao ? "✓" : indice + 1}
                 </span>
-                <span className="fase-nome">{nome}</span>
+                <span className="fase-nome">{fase.nome}</span>
               </li>
             );
           })}
@@ -84,20 +123,27 @@ export default function OrderDetailPage() {
         <div className="detalhe-cartao">
           <h2>Artigos</h2>
           <ul className="detalhe-itens">
-            {encomenda.itens.map((item) => (
-              <li key={item.id}>
-                <div>
-                  <p className="detalhe-item-nome">{item.nome}</p>
-                  <p className="detalhe-item-info">{item.detalhes}</p>
-                  <p className="detalhe-item-info">
-                    {item.quantidade} × {formatarPreco(item.precoUnitario)}
-                  </p>
-                </div>
-                <strong>
-                  {formatarPreco(item.precoUnitario * item.quantidade)}
-                </strong>
-              </li>
-            ))}
+            {linhas.map((linha, indice) => {
+              const unitario = Number(linha.unitPrice);
+              return (
+                <li key={linha.id ?? indice}>
+                  <div>
+                    <p className="detalhe-item-nome">
+                      {linha.productName ?? "Pedido de impressão"}
+                    </p>
+                    <p className="detalhe-item-info">
+                      {[linha.materialName, linha.colorName]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    <p className="detalhe-item-info">
+                      {linha.quantity} × {formatarPreco(unitario)}
+                    </p>
+                  </div>
+                  <strong>{formatarPreco(unitario * linha.quantity)}</strong>
+                </li>
+              );
+            })}
           </ul>
 
           <dl className="detalhe-totais">
@@ -107,11 +153,11 @@ export default function OrderDetailPage() {
             </div>
             <div>
               <dt>Portes CTT Expresso</dt>
-              <dd>{portesGratis ? "Grátis" : formatarPreco(portes)}</dd>
+              <dd>{portes === 0 ? "Grátis" : formatarPreco(portes)}</dd>
             </div>
             <div>
               <dt>IVA incluído (23%)</dt>
-              <dd>{formatarPreco(iva)}</dd>
+              <dd>{formatarPreco(ivaIncluido(total))}</dd>
             </div>
             <div className="detalhe-total-final">
               <dt>Total</dt>
@@ -124,18 +170,10 @@ export default function OrderDetailPage() {
           <h2>Entrega &amp; Pagamento</h2>
 
           <p className="detalhe-rotulo">Morada de entrega</p>
-          <p className="detalhe-texto">
-            {encomenda.morada.nome}
-            <br />
-            {encomenda.morada.rua}
-            <br />
-            {encomenda.morada.codigoPostal} {encomenda.morada.localidade}
-          </p>
+          <p className="detalhe-texto">{encomenda.shippingAddress}</p>
 
           <p className="detalhe-rotulo">Pagamento</p>
-          <p className="detalhe-texto">
-            {encomenda.pagamento.metodo} · {encomenda.pagamento.estado}
-          </p>
+          <p className="detalhe-texto">{pagamento}</p>
         </aside>
       </div>
     </section>
