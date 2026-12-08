@@ -1,25 +1,37 @@
-import { FASES } from "../mocks/encomendas.js";
-import { calcularTotais } from "./precos.js";
+// Fases por onde passa uma encomenda, pela ordem dos estados da API
+export const FASES_CLIENTE = [
+  "Por pagar",
+  "Paga",
+  "Em impressão",
+  "Concluída",
+  "Enviada",
+];
 
-// Nome do estado mostrado ao cliente (ex.: "Impressão" ou "Cancelada")
-export function nomeEstado(encomenda) {
-  return encomenda.cancelada ? "Cancelada" : FASES[encomenda.fase];
+// Posição de cada estado da API em FASES_CLIENTE
+const POSICAO_ESTADO = {
+  PENDING_PAYMENT: 0,
+  PAID: 1,
+  PRINTING: 2,
+  COMPLETED: 3,
+  SHIPPED: 4,
+};
+
+// Posição na linha de fases (-1 se estiver cancelada ou for desconhecido)
+export function faseEstado(estado) {
+  return POSICAO_ESTADO[estado] ?? -1;
 }
 
-// Classe de cor do estado: concluída a verde, cancelada a vermelho, o resto a azul
-export function classeEstado(encomenda) {
-  if (encomenda.cancelada) return "estado-cancelada";
-  if (encomenda.fase === FASES.length - 1) return "estado-concluida";
+// Nome do estado mostrado ao cliente (ex.: "Em impressão" ou "Cancelada")
+export function nomeEstado(estado) {
+  if (estado === "CANCELLED") return "Cancelada";
+  return FASES_CLIENTE[faseEstado(estado)] ?? estado;
+}
+
+// Classe de cor do estado: enviada a verde, cancelada a vermelho, o resto a azul
+export function classeEstado(estado) {
+  if (estado === "CANCELLED") return "estado-cancelada";
+  if (estado === "SHIPPED") return "estado-concluida";
   return "estado-curso";
-}
-
-// Subtotal, portes e total de uma encomenda (usa as mesmas regras do carrinho)
-export function totaisEncomenda(encomenda) {
-  const subtotal = encomenda.itens.reduce(
-    (soma, item) => soma + item.precoUnitario * item.quantidade,
-    0,
-  );
-  return { subtotal, ...calcularTotais(subtotal, encomenda.itens.length > 0) };
 }
 
 // Data em formato português (ex.: "10/11/2026, 11:42")
