@@ -8,6 +8,8 @@ import CartPage from "./pages/CartPage.jsx";
 import CheckoutPage from "./pages/CheckoutPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegistoPage from "./pages/RegistoPage.jsx";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx"; 
+import ResetPasswordPage from "./pages/ResetPasswordPage.jsx"; 
 import RotaProtegida from "./components/RotaProtegida.jsx";
 import MaterialsPage from "./pages/MaterialsPage.jsx";
 import OrdersPage from "./pages/OrdersPage.jsx";
@@ -88,6 +90,8 @@ export default function App() {
           />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registo" element={<RegistoPage />} />
+          <Route path="/recuperar-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/materiais" element={<MaterialsPage />} />
           <Route path="*" element={<Home />} />
         </Routes>
