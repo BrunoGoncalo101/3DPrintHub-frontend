@@ -46,6 +46,7 @@ export default function CatalogoPage() {
   const [produtos, setProdutos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [demorado, setDemorado] = useState(false); 
 
   // Estados das variaveis de filtro
   const [categoriaAtiva, setCategoriaAtiva] = useState(TODAS);
@@ -57,6 +58,9 @@ export default function CatalogoPage() {
   // Pede produtos e categorias ao back quando a página abre
   useEffect(() => {
     let ativo = true; // evita atualizar a página se o utilizador já saiu dela
+
+    // Se ao fim de 5 segundos ainda não houver resposta, mostra um aviso
+    const temporizador = setTimeout(() => setDemorado(true), 5000);
 
     Promise.all([get("/products?size=100"), get("/categories")]) 
       .then(([dados, categoriasApi]) => {
@@ -75,11 +79,13 @@ export default function CatalogoPage() {
         if (ativo) setErro(e.message);
       })
       .finally(() => {
+        clearTimeout(temporizador); // NOVO
         if (ativo) setCarregando(false);
       });
 
     return () => {
       ativo = false;
+      clearTimeout(temporizador); // NOVO
     };
   }, []);
 
@@ -130,7 +136,14 @@ export default function CatalogoPage() {
   // Função que escolhe o que aparece por baixo dos filtros
   function mostrarProdutos() {
     if (carregando) {
-      return <p className="catalogo-vazio">A carregar...</p>;
+      // Aviso quando o servidor demora (ex.: a API a arrancar no Azure)
+      return (
+        <p className="catalogo-vazio">
+          {demorado
+            ? "O servidor está a demorar a responder. Aguarde um pouco ou recarregue a página."
+            : "A carregar..."}
+        </p>
+      );
     }
 
     if (erro) {
