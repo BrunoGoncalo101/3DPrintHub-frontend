@@ -825,7 +825,7 @@
   background-color: #11151f;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
-  color-scheme: dark; /* NOVO: setas do campo numérico em tema escuro */
+  color-scheme: dark; /* Setas do campo numérico em tema escuro */
 }
 
 /* Contorno ao clicar no campo, na cor do site (em vez do branco do browser) */
@@ -851,6 +851,61 @@
 
   .admin-decisao,
   .admin-dados {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* (gerir produtos): página de produtos do admin */
+.admin-produtos-grelha {
+  grid-template-columns: 2fr 1fr 0.8fr 0.8fr 1.6fr;
+}
+
+.admin-produto-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-produto-campos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.admin-produto-campos label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.admin-produto-campos input,
+.admin-produto-campos select,
+.admin-produto-campos textarea {
+  padding: 10px 12px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  color-scheme: dark;
+  background-color: #1e2433;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.admin-produto-campos input:focus,
+.admin-produto-campos select:focus,
+.admin-produto-campos textarea:focus {
+  outline: none;
+  border-color: var(--cor-secundaria);
+}
+
+.admin-produto-largo {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .admin-produto-campos {
     grid-template-columns: 1fr;
   }
 }
