@@ -979,3 +979,108 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* (estatísticas): painel de estatísticas do admin */
+.admin-stats-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.admin-stats-numero {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.admin-stats-colunas {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  overflow-x: auto;
+}
+
+.admin-stats-coluna {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 90px;
+}
+
+.admin-stats-pista {
+  display: flex;
+  align-items: flex-end;
+  width: 48px;
+  height: 200px;
+}
+
+.admin-stats-barra {
+  width: 100%;
+  min-height: 2px;
+  background-color: var(--cor-secundaria);
+  border-radius: 6px 6px 0 0;
+}
+
+.admin-stats-estados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.admin-stats-estado {
+  padding: 16px;
+  text-align: center;
+  background-color: #1e2433;
+  border-radius: var(--raio);
+}
+
+.admin-stats-linha {
+  display: grid;
+  grid-template-columns: 80px 1fr 140px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.admin-stats-pista-h {
+  display: flex;
+  height: 20px;
+  overflow: hidden;
+  background-color: #1e2433;
+  border-radius: 6px;
+}
+
+.admin-stats-loja {
+  background-color: var(--cor-secundaria);
+}
+
+.admin-stats-medida {
+  background-color: #d8b4fe;
+}
+
+.admin-stats-legenda {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.admin-stats-ponto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: 50%;
+}
+
+@media (max-width: 700px) {
+  .admin-stats-resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stats-linha {
+    grid-template-columns: 1fr;
+  }
+}
