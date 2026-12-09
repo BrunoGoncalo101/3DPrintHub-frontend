@@ -1,10 +1,9 @@
 import { useState } from "react";
 import AdminContext from "./AdminContext.js";
 import { useAuth } from "./useAuth.js";
-import { ficheirosPendentes } from "../mocks/admin.js";
 
 // O "modo admin" só pode ser ligado por quem fez login com uma conta ADMIN.
-// A lista de ficheiros ainda é de exemplo (mocks), sem API.
+// Os ficheiros já vêm da API (ver AdminFicheirosPage e pedidosService).
 // As encomendas já vêm da API (ver adminEncomendasService).
 
 function lerGuardado(chave, valorInicial) {
@@ -31,40 +30,17 @@ export default function AdminProvider({ children }) {
   );
   // Sem conta admin o modo fica sempre desligado, mesmo que tenha ficado guardado
   const modoAdmin = admin && modoLigado;
-  // Decisões do admin sobre os ficheiros de exemplo
-  const [decisoes, setDecisoes] = useState(() =>
-    lerGuardado("adminDecisoes", {}),
-  );
 
   function alterarModoAdmin(ativo) {
     guardar("modoAdmin", ativo);
     setModoLigado(ativo);
   }
 
-  // Ficheiros que ainda esperam decisão
-  const ficheiros = ficheirosPendentes.filter((f) => !decisoes[f.id]);
-
-  // decisao: { resultado: "aceite" | "rejeitado", nota?: string }
-  function decidirFicheiro(id, decisao) {
-    const seguinte = { ...decisoes, [id]: decisao };
-    guardar("adminDecisoes", seguinte);
-    setDecisoes(seguinte);
-  }
-
-  function repor() {
-    guardar("adminDecisoes", {});
-    setDecisoes({});
-  }
-
   return (
     <AdminContext.Provider
       value={{
         modoAdmin,
-        alterarModoAdmin,
-        ficheiros,
-        decisoes,
-        decidirFicheiro,
-        repor,
+        alterarModoAdmin, 
       }}
     >
       {children}
