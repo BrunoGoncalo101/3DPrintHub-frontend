@@ -4,7 +4,7 @@ import "./Header.css";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import { useAdmin } from "../context/useAdmin.js";
-import NotificationBell from "./NotificationBell.jsx"; // NOVO (tarefa 115)
+import NotificationBell from "./NotificationBell.jsx"; 
 
 export default function Header() {
   // Número de artigos no carrinho (muda sempre que se adiciona ou remove)
@@ -77,6 +77,8 @@ export default function Header() {
           <>
             <NavLink to="/admin/encomendas">Lista de Encomendas</NavLink>
             <NavLink to="/admin/ficheiros">Ficheiros</NavLink>
+            {/* (gerir produtos) */}
+            <NavLink to="/admin/produtos">Produtos</NavLink>
           </>
         ) : (
           <>

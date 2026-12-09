@@ -18,6 +18,7 @@ import RotaAdmin from "./components/RotaAdmin.jsx";
 import AdminEncomendasPage from "./pages/AdminEncomendasPage.jsx";
 import AdminEncomendaPage from "./pages/AdminEncomendaPage.jsx";
 import AdminFicheirosPage from "./pages/AdminFicheirosPage.jsx";
+import AdminProductsPage from "./pages/AdminProductsPage.jsx"; 
 import { useAdmin } from "./context/useAdmin.js";
 import ImpressaoPage from "./pages/ImpressaoPage.jsx";
 import PedidosPage from "./pages/PedidosPage.jsx";
@@ -88,8 +89,18 @@ export default function App() {
               </RotaAdmin>
             }
           />
+          {/* (gerir produtos) */}
+          <Route
+            path="/admin/produtos"
+            element={
+              <RotaAdmin>
+                <AdminProductsPage />
+              </RotaAdmin>
+            }
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registo" element={<RegistoPage />} />
+          {/* Recuperar a palavra-passe. O endereço /reset-password é o do link que o back envia */}
           <Route path="/recuperar-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/materiais" element={<MaterialsPage />} />
