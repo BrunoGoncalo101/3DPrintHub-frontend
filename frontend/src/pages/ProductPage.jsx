@@ -99,7 +99,7 @@ function DetalheProduto({ produto, materiais, produtos }) {
             {/* Se a imagem falhar, mostra o ⬡ como quando não há imagem */}
             {produto.imageUrl && !imagemFalhou ? (
               <img
-                src={urlImagem(produto.imageUrl)} // ALTERADO: junta o endereço da API
+                src={urlImagem(produto.imageUrl)} // Junta o endereço da API
                 alt={produto.name}
                 onError={() => setImagemFalhou(true)}
               />
@@ -107,21 +107,14 @@ function DetalheProduto({ produto, materiais, produtos }) {
               <span className="produto-sem-imagem">⬡</span>
             )}
           </div>
- 
-          <div className="produto-miniaturas">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="produto-miniatura">
-                <span>⬡</span>
-              </div>
-            ))}
-          </div>
+          {/* Removidas as miniaturas (cada produto só tem uma imagem) */}
         </div>
  
         <div className="produto-info">
           {/* category.name e name vêm da API */}
           <p className="produto-categoria">{produto.category?.name}</p>
           <h1>{produto.name}</h1>
-          {/* ALTERADO: a avaliação vem da API (rating), só aparece se existir */}
+          {/* A avaliação vem da API (rating), só aparece se existir */}
           {produto.rating != null && (
             <p className="produto-avaliacao">
               ★ {Number(produto.rating).toFixed(1)}{" "}
@@ -273,7 +266,7 @@ function CarregarProduto({ id }) {
           category: categorias.find((c) => c.id === p.categoryId),
         });
  
-        // ALTERADO: tudo vem da API, já não se juntam os mocks
+        // Tudo vem da API, já não se juntam os mocks
         setDados({
           produto: comCategoria(produto),
           materiais,
