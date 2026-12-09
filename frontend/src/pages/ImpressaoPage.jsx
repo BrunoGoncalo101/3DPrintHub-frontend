@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom"; 
+import { useAuth } from "../context/useAuth.js"; 
 import "../styles/ImpressaoPage.css";
 import {
   listarMateriais,
@@ -26,7 +27,10 @@ function formatarEuro(valor) {
   return n.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
 }
 
-function ImpressaoPage() {
+// NaInicio = true quando o formulário aparece na página inicial
+function ImpressaoPage({ naInicio = false }) {
+  const { autenticado } = useAuth(); // NOVO
+  const navigate = useNavigate(); // NOVO
   const [ficheiro, setFicheiro] = useState(null);
   const [guardado, setGuardado] = useState(null); // resposta do upload
   const [materiais, setMateriais] = useState([]);
@@ -47,7 +51,7 @@ function ImpressaoPage() {
       .then((lista) => {
         const ativos = lista.filter((m) => m.active !== false);
         setMateriais(ativos);
-        // ALTERADO: escolhe o primeiro material e a primeira cor dele
+        // Escolhe o primeiro material e a primeira cor dele
         if (ativos.length > 0) {
           setMaterialId(String(ativos[0].id));
           const primeira = ativos[0].colors?.[0];
@@ -89,8 +93,16 @@ function ImpressaoPage() {
     setFicheiro(f);
   }
 
+  const Contentor = naInicio ? "div" : "main"; // NOVO
+
   async function handleSubmit(e) {
     e.preventDefault();
+    // Na página inicial qualquer pessoa vê o formulário,
+    // mas para pedir o orçamento é preciso ter sessão
+    if (!autenticado) {
+      navigate("/login", { state: { de: "/impressao" } });
+      return;
+    }
     if (!ficheiro) {
       setErro("Escolhe um ficheiro STL.");
       return;
@@ -108,7 +120,7 @@ function ImpressaoPage() {
       const eu = await obterUtilizador();
 
       // Se o upload já foi feito, não o repete
-      const enviado = guardado ?? (await enviarFicheiro(ficheiro, eu.id)); // ALTERADO
+      const enviado = guardado ?? (await enviarFicheiro(ficheiro, eu.id)); 
       setGuardado(enviado);
 
       // Campos novos do POST /custom-requests
@@ -129,7 +141,8 @@ function ImpressaoPage() {
   }
 
   return (
-    <main className="im-page">
+    // Na página inicial não usa <main> nem o fundo da página
+    <Contentor className={naInicio ? "im-page im-page-inicio" : "im-page"}>
       <section className="im-card">
         <h1>Impressão Sob Medida (STL)</h1>
         <p className="im-suave">
@@ -187,7 +200,7 @@ function ImpressaoPage() {
             </div>
 
             <div className="im-campo">
-              {/* ALTERADO: qualidade -> enchimento */}
+              {/* qualidade -> enchimento */}
               <label htmlFor="enchimento">Enchimento</label>
               <select
                 id="enchimento"
@@ -224,7 +237,7 @@ function ImpressaoPage() {
           </Link>
         </section>
       )}
-    </main>
+    </Contentor>
   );
 }
 
