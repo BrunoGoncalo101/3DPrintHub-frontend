@@ -799,6 +799,11 @@
   gap: 12px;
 }
 
+/* Espaço entre o preço final e os botões */
+.admin-rejeitar + .admin-decisao {
+  margin-top: 14px;
+}
+
 .admin-decisao .admin-botao {
   padding: 14px;
 }
@@ -810,6 +815,8 @@
   font-size: 14px;
 }
 
+/* O campo do preço final usa o mesmo estilo da nota */
+.admin-rejeitar input,
 .admin-rejeitar textarea {
   padding: 10px 12px;
   font-family: var(--fonte);
