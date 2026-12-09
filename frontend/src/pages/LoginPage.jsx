@@ -88,6 +88,11 @@ function LoginPage() {
             </div>
           </div>
 
+          {/* Link para recuperar a palavra-passe */}
+          <p className="login-esqueci">
+            <Link to="/recuperar-password">Esqueceste-te da palavra-passe?</Link>
+          </p>
+
           <button type="submit" className="login-btn" disabled={aSubmeter}>
             {aSubmeter ? "A entrar..." : "Entrar na Conta →"}
           </button>

@@ -148,3 +148,24 @@
   font-size: 11px;
   color: var(--lg-suave);
 }
+
+/* Mensagem de sucesso da recuperação da palavra-passe */
+.login-sucesso {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 10px;
+}
+
+/* Link "Esqueceste-te da palavra-passe?" */
+.login-esqueci {
+  margin: -6px 0 16px;
+  text-align: right;
+  font-size: 14px;
+}
+
+.login-esqueci a {
+  color: var(--lg-azul);
+}
