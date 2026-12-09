@@ -19,6 +19,7 @@ import AdminEncomendasPage from "./pages/AdminEncomendasPage.jsx";
 import AdminEncomendaPage from "./pages/AdminEncomendaPage.jsx";
 import AdminFicheirosPage from "./pages/AdminFicheirosPage.jsx";
 import AdminProductsPage from "./pages/AdminProductsPage.jsx"; 
+import AdminMaterialsPage from "./pages/AdminMaterialsPage.jsx"; 
 import { useAdmin } from "./context/useAdmin.js";
 import ImpressaoPage from "./pages/ImpressaoPage.jsx";
 import PedidosPage from "./pages/PedidosPage.jsx";
@@ -95,6 +96,15 @@ export default function App() {
             element={
               <RotaAdmin>
                 <AdminProductsPage />
+              </RotaAdmin>
+            }
+          />
+          {/* (gerir materiais e cores) */}
+          <Route
+            path="/admin/materiais"
+            element={
+              <RotaAdmin>
+                <AdminMaterialsPage />
               </RotaAdmin>
             }
           />

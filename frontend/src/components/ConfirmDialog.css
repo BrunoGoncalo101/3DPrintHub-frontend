@@ -1,0 +1,54 @@
+.confirmar-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.confirmar-caixa {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+}
+
+.confirmar-caixa h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.confirmar-caixa p {
+  margin: 0 0 24px;
+  color: var(--cor-texto-secundario);
+}
+
+.confirmar-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirmar-botao {
+  padding: 10px 18px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cor-texto);
+  cursor: pointer;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.confirmar-cancelar {
+  background-color: #1e2433;
+}
+
+.confirmar-sim {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+}
