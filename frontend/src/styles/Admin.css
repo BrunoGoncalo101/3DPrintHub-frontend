@@ -825,7 +825,7 @@
   background-color: #11151f;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
-  color-scheme: dark; /* Setas do campo numérico em tema escuro */
+  color-scheme: dark; /* NOVO: setas do campo numérico em tema escuro */
 }
 
 /* Contorno ao clicar no campo, na cor do site (em vez do branco do browser) */
@@ -906,6 +906,76 @@
 
 @media (max-width: 700px) {
   .admin-produto-campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* (gerir materiais e cores): página de materiais do admin */
+.admin-materiais {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-aviso-erro {
+  color: #fca5a5;
+  background-color: rgba(185, 28, 28, 0.1);
+  border-color: rgba(185, 28, 28, 0.4);
+}
+
+.admin-cores {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-cores li {
+  display: grid;
+  grid-template-columns: 28px 1fr 90px auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.admin-cor-amostra {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+}
+
+.admin-cor-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-cor-campos input {
+  padding: 10px 12px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  background-color: #1e2433;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.admin-cor-campos input[type="color"] {
+  width: 44px;
+  height: 42px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.admin-cor-campos input.admin-mono {
+  width: 100px;
+}
+
+@media (max-width: 800px) {
+  .admin-materiais {
     grid-template-columns: 1fr;
   }
 }

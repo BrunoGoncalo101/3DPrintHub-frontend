@@ -8,6 +8,7 @@ import {
   listarProdutos,
 } from "../services/adminProductsService.js";
 import { formatarPreco } from "../utils/precos.js";
+import ConfirmDialog from "../components/ConfirmDialog.jsx"; 
 import "../styles/Admin.css";
 
 // Formulário vazio (os números ficam em texto enquanto se escreve)
@@ -79,6 +80,7 @@ export default function AdminProductsPage() {
   const [aEnviar, setAEnviar] = useState(false);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
+  const [confirmacao, setConfirmacao] = useState(null); 
 
   // Carrega produtos, categorias e materiais quando a página abre
   useEffect(() => {
@@ -166,11 +168,15 @@ export default function AdminProductsPage() {
     }
   }
 
+  // (confirmação): abre a janela antes de desativar
+  function pedirDesativar(produto) {
+    setConfirmacao({
+      mensagem: `Desativar "${produto.name}"? Deixa de aparecer no catálogo e não pode ser reativado pelo site.`,
+      acao: () => desativar(produto),
+    });
+  }
+
   async function desativar(produto) {
-    const certeza = window.confirm(
-      `Desativar "${produto.name}"? Deixa de aparecer no catálogo e não pode ser reativado pelo site.`,
-    );
-    if (!certeza) return;
     setErro("");
     try {
       await desativarProduto(produto.id);
@@ -184,6 +190,17 @@ export default function AdminProductsPage() {
 
   return (
     <section className="admin">
+      {/* NOVO (confirmação) */}
+      {confirmacao && (
+        <ConfirmDialog
+          mensagem={confirmacao.mensagem}
+          onCancelar={() => setConfirmacao(null)}
+          onConfirmar={() => {
+            confirmacao.acao();
+            setConfirmacao(null);
+          }}
+        />
+      )}
       <div className="admin-topo">
         <div>
           <h1>
@@ -376,7 +393,10 @@ export default function AdminProductsPage() {
           <p className="admin-vazio">Não há produtos.</p>
         ) : (
           visiveis.map((p) => (
-            <div key={p.id} className="admin-tabela-linha admin-produtos-grelha">
+            <div
+              key={p.id}
+              className="admin-tabela-linha admin-produtos-grelha"
+            >
               <span className="admin-forte">{p.name}</span>
               <span>{nomeCategoria(p.categoryId)}</span>
               <span>{p.material}</span>
@@ -392,7 +412,7 @@ export default function AdminProductsPage() {
                 <button
                   type="button"
                   className="admin-botao admin-botao-escuro admin-vermelho"
-                  onClick={() => desativar(p)}
+                  onClick={() => pedirDesativar(p)}
                 >
                   Desativar
                 </button>
