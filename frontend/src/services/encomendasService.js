@@ -13,6 +13,7 @@ export function idEncomenda(numero) {
 
 function converterEncomenda(encomenda) {
   return {
+    id: encomenda.id, // Preciso para pagar a encomenda
     numero: numeroEncomenda(encomenda.id),
     total: Number(encomenda.total),
   };
@@ -55,9 +56,22 @@ export async function criarEncomendaConvidado({
   return converterEncomenda(encomenda);
 }
 
+// POST /orders/{id}/payment (pagamento simulado de quem tem sessão)
+export async function pagarEncomenda(id) {
+  return converterEncomenda(await post(`/orders/${id}/payment`, {}));
+}
+
+// POST /orders/guest/{id}/payment
+// O convidado indica o email usado na encomenda
+export async function pagarEncomendaConvidado(id, email) {
+  return converterEncomenda(
+    await post(`/orders/guest/${id}/payment`, { contact: email }),
+  );
+}
+
 // GET /orders
 // Encomendas de quem tem sessão, da mais recente para a mais antiga.
-// "artigos" é o número de linhas da encomenda (um produto/material/cor cada).
+// "artigos" é o total de unidades da encomenda 
 export async function listarEncomendas() {
   const encomendas = await get("/orders");
 
