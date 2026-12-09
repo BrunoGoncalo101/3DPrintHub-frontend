@@ -6,6 +6,8 @@ import { useCarrinho } from "../context/useCarrinho.js";
 import {
   criarEncomenda,
   criarEncomendaConvidado,
+  pagarEncomenda, 
+  pagarEncomendaConvidado, 
 } from "../services/encomendasService.js";
 import { calcularTotais, formatarPreco } from "../utils/precos.js";
 import {
@@ -140,12 +142,23 @@ export default function CheckoutPage() {
             itens,
           });
 
+      limpar(); // o back-end já esvaziou o carrinho
+
+      // Paga a encomenda (pagamento simulado da API).
+      // Se o pagamento falhar, a encomenda fica criada mas "Por pagar".
+      let paga = true;
+      try {
+        if (autenticado) await pagarEncomenda(encomenda.id);
+        else await pagarEncomendaConvidado(encomenda.id, dados.email.trim());
+      } catch {
+        paga = false;
+      }
+
       setConfirmacao({
         numero: encomenda.numero,
         total: encomenda.total, // o total guardado pela API (artigos + portes)
-        email: dados.email.trim(),
+        paga, 
       });
-      limpar(); // o back-end já esvaziou o carrinho
     } catch (e) {
       // Mostra o erro da API e deixa o carrinho como está
       setErroApi(e.message);
@@ -163,12 +176,16 @@ export default function CheckoutPage() {
         <p>
           Número da encomenda: <strong>{confirmacao.numero}</strong>
         </p>
+        {/* O email é simulado no back-end, por isso não dizemos que foi enviado */}
         <p>
-          Total: <strong>{formatarPreco(confirmacao.total)}</strong>. Enviámos a
-          confirmação para {confirmacao.email}.
+          Total: <strong>{formatarPreco(confirmacao.total)}</strong>. Guarde o
+          número da encomenda para a acompanhar.
         </p>
+        {/* Diz se o pagamento (simulado) ficou feito */}
         <p className="checkout-nota">
-          Pagamento simulado: o back-end ainda não tem pagamentos.
+          {confirmacao.paga
+            ? "Pagamento simulado concluído: a encomenda está paga."
+            : "Não foi possível concluir o pagamento: a encomenda ficou por pagar."}
         </p>
         <Link to="/" className="checkout-link">
           ← Voltar à página inicial
