@@ -93,6 +93,7 @@ export default function Header() {
             {autenticado && (
               <NavLink to="/encomendas">As Minhas Encomendas</NavLink>
             )}
+            <NavLink to="/admin/utilizadores">Utilizadores</NavLink>
           </>
         )}
       </nav>

@@ -1084,3 +1084,22 @@
     grid-template-columns: 1fr;
   }
 }
+.admin-grelha-utilizadores {
+  grid-template-columns: 1.3fr 1.7fr 0.8fr 0.8fr 0.9fr 1.9fr;
+}
+.admin-grelha-categorias {
+  grid-template-columns: 2fr 1fr 2fr;
+}
+.admin-acoes-linha { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.admin-confirmar { margin-bottom: 16px; }
+.admin-form-linha { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+.admin-form-linha input {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #232b40;
+  background: #1a2032;
+  color: inherit;
+}
+.admin-botao:disabled { opacity: 0.5; cursor: not-allowed; }
