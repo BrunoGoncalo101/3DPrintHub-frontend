@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { obterPerfil, atualizarPerfil } from "../services/utilizadorService.js";
 import { useAuth } from "../context/useAuth.js";
 import "../styles/PerfilPage.css";
+import AlterarPassword from "../components/AlterarPassword.jsx";
 
 function formatarData(valor) {
   if (!valor) return "—";
@@ -194,6 +195,7 @@ export default function PerfilPage() {
           </dl>
         )}
       </section>
+        <AlterarPassword />
     </main>
   );
 }
