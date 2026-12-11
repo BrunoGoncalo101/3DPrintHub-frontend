@@ -97,6 +97,7 @@ export default function Header() {
             {autenticado && (
               <NavLink to="/encomendas">As Minhas Encomendas</NavLink>
             )}
+            {autenticado && <NavLink to="/perfil">O meu perfil</NavLink>}
           </>
         )}
       </nav>
