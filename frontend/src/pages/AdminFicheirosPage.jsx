@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import {
   aprovarPedido,
+  concluirPedido, 
+  iniciarProducao, 
   listarPedidosAdmin,
   listarUtilizadores,
   rejeitarPedido,
@@ -12,6 +14,7 @@ import "../styles/Admin.css";
 
 export default function AdminFicheirosPage() {
   const [pendentes, setPendentes] = useState([]);
+  const [producao, setProducao] = useState([]); 
   const [utilizadores, setUtilizadores] = useState([]);
   const [materiais, setMateriais] = useState([]);
   const [aCarregar, setACarregar] = useState(true);
@@ -34,6 +37,12 @@ export default function AdminFicheirosPage() {
         setPendentes(
           pedidos
             .filter((p) => p.status === "PENDING")
+            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)),
+        );
+        // Fila de produção (pagos e em produção), os mais antigos primeiro
+        setProducao(
+          pedidos
+            .filter((p) => p.status === "PAID" || p.status === "IN_PRODUCTION")
             .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)),
         );
         setUtilizadores(users);
@@ -59,11 +68,14 @@ export default function AdminFicheirosPage() {
   }
   function nomeCor(materialId, corId) {
     const material = materiais.find((m) => m.id === materialId);
-    return material?.colors?.find((c) => c.id === corId)?.name ?? `Cor #${corId}`;
+    return (
+      material?.colors?.find((c) => c.id === corId)?.name ?? `Cor #${corId}`
+    );
   }
 
   // Se o pedido escolhido já foi decidido, passa-se ao primeiro da fila
-  const pedido = pendentes.find((p) => p.id === selecionadoId) ?? pendentes[0] ?? null;
+  const pedido =
+    pendentes.find((p) => p.id === selecionadoId) ?? pendentes[0] ?? null;
   const precoAtual = preco ?? String(pedido?.estimatedPrice ?? "");
 
   function escolher(id) {
@@ -91,6 +103,18 @@ export default function AdminFicheirosPage() {
       setErro(err.message);
     } finally {
       setAGuardar(false);
+    }
+  }
+
+  // Avança um pedido da fila de produção
+  function avancarProducao(p) {
+    if (p.status === "PAID") {
+      decidir(
+        () => iniciarProducao(p.id),
+        `Pedido #${p.id} entrou em produção.`,
+      );
+    } else {
+      decidir(() => concluirPedido(p.id), `Pedido #${p.id} concluído.`);
     }
   }
 
@@ -183,7 +207,9 @@ export default function AdminFicheirosPage() {
             <div className="admin-cartao">
               <div className="admin-cartao-topo">
                 <h2>Pedido #{pedido.id}</h2>
-                <span className="admin-etiqueta">Ficheiro #{pedido.fileId}</span>
+                <span className="admin-etiqueta">
+                  Ficheiro #{pedido.fileId}
+                </span>
               </div>
 
               {/* ALTERADO: dados reais do pedido */}
@@ -194,7 +220,9 @@ export default function AdminFicheirosPage() {
                 </div>
                 <div>
                   <p className="admin-mono admin-rotulo">Material</p>
-                  <p className="admin-forte">{nomeMaterial(pedido.materialId)}</p>
+                  <p className="admin-forte">
+                    {nomeMaterial(pedido.materialId)}
+                  </p>
                   <p className="admin-suave">
                     {nomeCor(pedido.materialId, pedido.colorId)}
                   </p>
@@ -287,6 +315,76 @@ export default function AdminFicheirosPage() {
                 </>
               )}
             </div>
+          </div>
+        )}
+      </div>
+
+      {/* Fila de produção (pedidos pagos e em produção) */}
+      <div className="admin-cartao admin-producao">
+        <div className="admin-cartao-topo">
+          <h2>Fila de Produção</h2>
+          <span className="admin-etiqueta admin-etiqueta-azul">
+            {producao.length} Pedidos
+          </span>
+        </div>
+
+        {aCarregar ? (
+          <p className="admin-vazio">A carregar...</p>
+        ) : producao.length === 0 ? (
+          <p className="admin-vazio">Não há pedidos pagos para produzir.</p>
+        ) : (
+          <div className="admin-tabela">
+            <div className="admin-tabela-cabecalho admin-producao-grelha">
+              <span>Pedido</span>
+              <span>Cliente</span>
+              <span>Material · Cor</span>
+              <span>Quantidade</span>
+              <span>Preço final</span>
+              <span>Estado</span>
+              <span>Ação</span>
+            </div>
+            {producao.map((p) => (
+              <div
+                key={p.id}
+                className="admin-tabela-linha admin-producao-grelha"
+              >
+                <span className="admin-codigo">#{p.id}</span>
+                <span>{nomeCliente(p.userId)}</span>
+                <span>
+                  {nomeMaterial(p.materialId)} ·{" "}
+                  {nomeCor(p.materialId, p.colorId)}
+                </span>
+                <span>{p.quantity} un</span>
+                <span className="admin-valor">
+                  {formatarPreco(Number(p.finalPrice))}
+                </span>
+                <span>
+                  <span
+                    className={`admin-estado ${
+                      p.status === "PAID"
+                        ? "admin-estado-analise"
+                        : "admin-estado-producao"
+                    }`}
+                  >
+                    {p.status === "PAID" ? "Pago" : "Em Produção"}
+                  </span>
+                </span>
+                <span>
+                  <button
+                    type="button"
+                    className={`admin-botao ${
+                      p.status === "PAID"
+                        ? "admin-botao-azul"
+                        : "admin-botao-verde"
+                    }`}
+                    onClick={() => avancarProducao(p)}
+                    disabled={aGuardar}
+                  >
+                    {p.status === "PAID" ? "Iniciar Produção" : "Concluir"}
+                  </button>
+                </span>
+              </div>
+            ))}
           </div>
         )}
       </div>

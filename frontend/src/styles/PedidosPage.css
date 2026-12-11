@@ -55,6 +55,20 @@
 .pd-aceite { background: #142a1e; color: #22c55e; }
 /* Estado Rejeitado */
 .pd-rejeitado { background: #2a1416; color: #ef4444; }
+/* NOVO: estados depois do pagamento */
+.pd-pago { background: #14263a; color: #38bdf8; }
+.pd-producao { background: #241a3a; color: #c084fc; }
+.pd-concluido { background: #142a1e; color: #22c55e; }
+
+/* NOVO: mensagem depois de pagar */
+.pd-aviso {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  color: #22c55e;
+  background: #142a1e;
+  border: 1px solid #1f4d33;
+  border-radius: 8px;
+}
 
 .pd-btn {
   padding: 10px 16px;

@@ -825,7 +825,7 @@
   background-color: #11151f;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
-  color-scheme: dark; /* NOVO: setas do campo numérico em tema escuro */
+  color-scheme: dark; /* setas do campo numérico em tema escuro */
 }
 
 /* Contorno ao clicar no campo, na cor do site (em vez do branco do browser) */
@@ -1103,3 +1103,37 @@
   color: inherit;
 }
 .admin-botao:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Fila de produção dos pedidos personalizados */
+.admin-producao {
+  margin-top: 24px;
+}
+
+.admin-producao-grelha {
+  grid-template-columns: 0.6fr 1.2fr 1.4fr 0.8fr 0.9fr 1fr 1.2fr;
+}
+
+/* Campo do preço final (a classe admin-preco não tinha estilo) */
+.admin-preco {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.admin-preco input {
+  padding: 10px 12px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  color-scheme: dark;
+  background-color: #11151f;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.admin-preco input:focus {
+  outline: none;
+  border-color: var(--cor-secundaria);
+}
