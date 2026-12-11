@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   aprovarPedido,
-  listarPedidosPendentes,
+  listarPedidosAdmin,
+  listarUtilizadores,
   rejeitarPedido,
-} from "../services/pedidosService.js";
+} from "../services/adminService.js";
+import { listarMateriais } from "../services/impressaoService.js";
+import { formatarData } from "../utils/encomendas.js";
 import { formatarPreco } from "../utils/precos.js";
 import "../styles/Admin.css";
 
@@ -28,41 +31,64 @@ function formatarNumero(valor) {
 }
 
 export default function AdminFicheirosPage() {
-  const [pedidos, setPedidos] = useState([]); 
-  const [carregando, setCarregando] = useState(true); 
-  const [erro, setErro] = useState(""); 
-  const [aEnviar, setAEnviar] = useState(false); 
+  const [pendentes, setPendentes] = useState([]);
+  const [utilizadores, setUtilizadores] = useState([]);
+  const [materiais, setMateriais] = useState([]);
+  const [aCarregar, setACarregar] = useState(true);
+  const [erro, setErro] = useState("");
+  const [recarregar, setRecarregar] = useState(0);
+
   const [selecionadoId, setSelecionadoId] = useState(null);
-  const [vista, setVista] = useState("wireframe");
+  const [preco, setPreco] = useState(null); // null = usar o preço estimado
   const [aRejeitar, setARejeitar] = useState(false);
   const [nota, setNota] = useState("");
-  const [precoFinal, setPrecoFinal] = useState(""); 
+  const [aGuardar, setAGuardar] = useState(false);
   const [aviso, setAviso] = useState("");
 
-  // Pede os pedidos pendentes à API quando a página abre
   useEffect(() => {
     let ativo = true;
-    listarPedidosPendentes()
-      .then((lista) => {
-        if (ativo) setPedidos(lista);
+    Promise.all([listarPedidosAdmin(), listarUtilizadores(), listarMateriais()])
+      .then(([pedidos, users, mats]) => {
+        if (!ativo) return;
+        // Só os que esperam decisão, os mais antigos primeiro (FIFO)
+        setPendentes(
+          pedidos
+            .filter((p) => p.status === "PENDING")
+            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)),
+        );
+        setUtilizadores(users);
+        setMateriais(mats);
+        setErro("");
       })
-      .catch((e) => {
-        if (ativo) setErro(e.message);
+      .catch((err) => {
+        if (ativo) setErro(err.message);
       })
       .finally(() => {
-        if (ativo) setCarregando(false);
+        if (ativo) setACarregar(false);
       });
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [recarregar]);
 
-  // Se nenhum foi escolhido, mostra o primeiro da fila
-  const pedido =
-    pedidos.find((p) => p.id === selecionadoId) ?? pedidos[0] ?? null;
+  function nomeCliente(id) {
+    return utilizadores.find((u) => u.id === id)?.name ?? `Cliente #${id}`;
+  }
+  function nomeMaterial(id) {
+    return materiais.find((m) => m.id === id)?.name ?? `Material #${id}`;
+  }
+  function nomeCor(materialId, corId) {
+    const material = materiais.find((m) => m.id === materialId);
+    return material?.colors?.find((c) => c.id === corId)?.name ?? `Cor #${corId}`;
+  }
+
+  // Se o pedido escolhido já foi decidido, passa-se ao primeiro da fila
+  const pedido = pendentes.find((p) => p.id === selecionadoId) ?? pendentes[0] ?? null;
+  const precoAtual = preco ?? String(pedido?.estimatedPrice ?? "");
 
   function escolher(id) {
     setSelecionadoId(id);
+    setPreco(null);
     setARejeitar(false);
     setNota("");
     setPrecoFinal("");
@@ -70,13 +96,35 @@ export default function AdminFicheirosPage() {
     setErro("");
   }
 
-  // Tira o pedido decidido da fila
-  function tirarDaFila(id) {
-    setPedidos((lista) => lista.filter((p) => p.id !== id));
-    setSelecionadoId(null);
-    setARejeitar(false);
-    setNota("");
-    setPrecoFinal("");
+  async function decidir(acao, mensagem) {
+    setAGuardar(true);
+    setErro("");
+    setAviso("");
+    try {
+      await acao();
+      setAviso(mensagem);
+      setARejeitar(false);
+      setNota("");
+      setPreco(null);
+      setSelecionadoId(null);
+      setRecarregar((n) => n + 1);
+    } catch (err) {
+      setErro(err.message);
+    } finally {
+      setAGuardar(false);
+    }
+  }
+
+  function aprovar() {
+    const valor = Number(precoAtual.replace(",", "."));
+    if (!(valor > 0)) {
+      setErro("Indica um preço final maior que zero.");
+      return;
+    }
+    decidir(
+      () => aprovarPedido(pedido.id, valor),
+      `Pedido #${pedido.id} aprovado por ${formatarPreco(valor)}.`,
+    );
   }
 
   // Aprova na API com o preço final (por defeito, o estimado)
@@ -102,17 +150,10 @@ export default function AdminFicheirosPage() {
   // Rejeita na API com a nota técnica (o cliente recebe uma notificação)
   async function rejeitar() {
     if (!nota.trim()) return;
-    setAEnviar(true);
-    setErro("");
-    try {
-      await rejeitarPedido(pedido.id, nota.trim());
-      setAviso(`"${pedido.nome}" devolvido ao cliente com a nota técnica.`);
-      tirarDaFila(pedido.id);
-    } catch (e) {
-      setErro(e.message);
-    } finally {
-      setAEnviar(false);
-    }
+    decidir(
+      () => rejeitarPedido(pedido.id, nota.trim()),
+      `Pedido #${pedido.id} rejeitado.`,
+    );
   }
 
   return (
@@ -120,17 +161,17 @@ export default function AdminFicheirosPage() {
       <div className="admin-topo">
         <div>
           <h1>
-            Inspeção e Aprovação de Ficheiros{" "}
+            Aprovação de Pedidos de Impressão{" "}
             <span className="admin-etiqueta admin-etiqueta-azul">
-              {pedidos.length} Pendentes
+              {pendentes.length} Pendentes
             </span>
           </h1>
           <p className="admin-subtitulo">
-            Verifique os pedidos de impressão sob medida e aprove-os ou
-            devolva-os com nota técnica.
+            Confirma o preço final e aprova o pedido, ou rejeita-o com o motivo
+            para o cliente.
           </p>
         </div>
-        <p className="admin-mono admin-azul">ⓘ Fila por ordem de chegada</p>
+        <p className="admin-mono admin-azul">ⓘ Fila de espera (FIFO)</p>
       </div>
 
       {aviso && (
@@ -138,9 +179,8 @@ export default function AdminFicheirosPage() {
           {aviso}
         </p>
       )}
-      {/* NOVO: erros da API */}
       {erro && (
-        <p className="admin-vazio" role="alert">
+        <p className="admin-aviso" role="alert">
           {erro}
         </p>
       )}
@@ -148,19 +188,16 @@ export default function AdminFicheirosPage() {
       <div className="admin-ficheiros">
         <aside>
           <p className="admin-fila-topo admin-mono">
-            <span>Fila de espera ({pedidos.length})</span>
+            <span>Fila de espera ({pendentes.length})</span>
             <span>Recebido</span>
           </p>
 
-          {/* ALTERADO: a carregar, vazio ou lista de pedidos */}
-          {carregando ? (
+          {aCarregar ? (
             <p className="admin-vazio">A carregar...</p>
-          ) : pedidos.length === 0 ? (
-            <p className="admin-vazio">
-              Não há ficheiros à espera de aprovação.
-            </p>
+          ) : pendentes.length === 0 ? (
+            <p className="admin-vazio">Não há pedidos à espera de aprovação.</p>
           ) : (
-            pedidos.map((p) => (
+            pendentes.map((p) => (
               <button
                 key={p.id}
                 type="button"
@@ -169,19 +206,13 @@ export default function AdminFicheirosPage() {
               >
                 <span className="admin-fila-linha">
                   <strong className="admin-mono">
-                    {pedido?.id === p.id && "● "}
-                    {p.nome}
+                    {pedido?.id === p.id && "● "}Pedido #{p.id}
                   </strong>
-                  <small>{haQuantoTempo(p.recebido)}</small>
+                  <small>{formatarData(p.createdAt)}</small>
                 </span>
                 <span className="admin-fila-linha admin-suave">
-                  <span>{p.cliente}</span>
-                  <small>
-                    {p.material} · {p.quantidade} un
-                  </small>
-                </span>
-                <span className="admin-sinal admin-sinal-espera">
-                  Estimado: {formatarPreco(p.precoEstimado)}
+                  <span>{nomeCliente(p.userId)}</span>
+                  <small>{p.quantity} un.</small>
                 </span>
               </button>
             ))
@@ -190,88 +221,53 @@ export default function AdminFicheirosPage() {
 
         {pedido && (
           <div>
-            <div className="admin-cartao admin-visualizador">
-              <div className="admin-visualizador-topo">
-                <p className="admin-mono">
-                  <strong>{pedido.nome}</strong>{" "}
-                  <span className="admin-etiqueta">Pedido #{pedido.id}</span>
-                </p>
-                <div className="admin-separadores">
-                  {[
-                    ["wireframe", "Wireframe"],
-                    ["solido", "Sólido"],
-                  ].map(([valor, rotulo]) => (
-                    <button
-                      key={valor}
-                      type="button"
-                      className={vista === valor ? "ativo" : ""}
-                      onClick={() => setVista(valor)}
-                    >
-                      {rotulo}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="admin-palco">
-                {/* ALTERADO: volume e peso calculados pela API */}
-                <p className="admin-medidas admin-mono">
-                  Vol: {formatarNumero(pedido.volume)} cm³
-                  <br />
-                  Peso: {formatarNumero(pedido.peso)} g
-                </p>
-                <svg
-                  viewBox="0 0 200 200"
-                  className="admin-modelo"
-                  role="img"
-                  aria-label="Pré-visualização simplificada do modelo 3D"
-                >
-                  <polygon
-                    points="100,20 169,60 169,140 100,180 31,140 31,60"
-                    className={vista === "solido" ? "solido" : "contorno"}
-                  />
-                  <polyline
-                    points="100,20 100,100 169,140 100,100 31,140"
-                    className="linhas"
-                  />
-                  <polyline points="31,60 100,100 169,60" className="linhas" />
-                  <circle cx="100" cy="100" r="14" className="miolo" />
-                </svg>
+            <div className="admin-cartao">
+              <div className="admin-cartao-topo">
+                <h2>Pedido #{pedido.id}</h2>
+                <span className="admin-etiqueta">Ficheiro #{pedido.fileId}</span>
               </div>
 
               {/* ALTERADO: dados reais do pedido */}
               <div className="admin-metricas admin-metricas-4">
                 <div>
+                  <p className="admin-mono admin-rotulo">Cliente</p>
+                  <p className="admin-forte">{nomeCliente(pedido.userId)}</p>
+                </div>
+                <div>
                   <p className="admin-mono admin-rotulo">Material</p>
-                  <p className="admin-forte">{pedido.material}</p>
-                </div>
-                <div>
-                  <p className="admin-mono admin-rotulo">Cor</p>
-                  <p className="admin-forte">{pedido.cor}</p>
-                </div>
-                <div>
-                  <p className="admin-mono admin-rotulo">Enchimento</p>
-                  <p className="admin-forte">{pedido.enchimento}%</p>
+                  <p className="admin-forte">{nomeMaterial(pedido.materialId)}</p>
+                  <p className="admin-suave">
+                    {nomeCor(pedido.materialId, pedido.colorId)}
+                  </p>
                 </div>
                 <div>
                   <p className="admin-mono admin-rotulo">Quantidade</p>
-                  <p className="admin-forte">{pedido.quantidade} un</p>
+                  <p className="admin-forte">{pedido.quantity}</p>
+                </div>
+                <div>
+                  <p className="admin-mono admin-rotulo">Enchimento</p>
+                  <p className="admin-azul">{pedido.infillPercent}%</p>
                 </div>
               </div>
+
+              <p className="admin-nota">
+                O nome e as medidas do ficheiro ainda não estão disponíveis na
+                API (só o número do ficheiro).
+              </p>
             </div>
 
             <div className="admin-cartao">
               <div className="admin-cartao-topo">
-                <h2>☑ DECISÃO TÉCNICA</h2>
+                <h2>☑ DECISÃO</h2>
                 <span className="admin-mono admin-suave">
-                  Cliente: {pedido.cliente}
+                  Preço estimado: {formatarPreco(Number(pedido.estimatedPrice))}
                 </span>
               </div>
 
               {aRejeitar ? (
                 <div className="admin-rejeitar">
                   <label htmlFor="nota-tecnica">
-                    Nota técnica para o cliente (obrigatória)
+                    Motivo para o cliente (obrigatório)
                   </label>
                   <textarea
                     id="nota-tecnica"
@@ -279,7 +275,7 @@ export default function AdminFicheirosPage() {
                     maxLength={255}
                     value={nota}
                     onChange={(e) => setNota(e.target.value)}
-                    placeholder="Ex.: a malha tem faces abertas; corrige o modelo e volta a enviar."
+                    placeholder="Ex.: o modelo tem faces abertas; corrige-o e volta a enviar."
                   />
                   <div className="admin-guardar-botoes">
                     <button
@@ -293,7 +289,7 @@ export default function AdminFicheirosPage() {
                       type="button"
                       className="admin-botao admin-botao-perigo"
                       onClick={rejeitar}
-                      disabled={!nota.trim() || aEnviar}
+                      disabled={!nota.trim() || aGuardar}
                     >
                       Confirmar rejeição
                     </button>
@@ -301,38 +297,32 @@ export default function AdminFicheirosPage() {
                 </div>
               ) : (
                 <>
-                  {/* Preço final do pedido (vazio = preço estimado) */}
-                  <div className="admin-rejeitar">
-                    <label htmlFor="preco-final">
-                      Preço final (€), estimado:{" "}
-                      {formatarPreco(pedido.precoEstimado)}
-                    </label>
+                  <div className="admin-preco">
+                    <label htmlFor="preco-final">Preço final (€)</label>
                     <input
                       id="preco-final"
                       type="number"
                       min="0.01"
                       step="0.01"
-                      value={precoFinal}
-                      placeholder={String(pedido.precoEstimado)}
-                      onChange={(e) => setPrecoFinal(e.target.value)}
+                      value={precoAtual}
+                      onChange={(e) => setPreco(e.target.value)}
                     />
                   </div>
                   <div className="admin-decisao">
                     <button
                       type="button"
                       className="admin-botao admin-botao-verde"
-                      onClick={aceitar}
-                      disabled={aEnviar}
+                      onClick={aprovar}
+                      disabled={aGuardar}
                     >
-                      ✓ Aceitar e Enviar para Fatiamento
+                      {aGuardar ? "A guardar..." : "✓ Aprovar Pedido"}
                     </button>
                     <button
                       type="button"
                       className="admin-botao admin-botao-escuro admin-vermelho"
                       onClick={() => setARejeitar(true)}
-                      disabled={aEnviar}
                     >
-                      ⊗ Rejeitar Ficheiro...
+                      ⊗ Rejeitar Pedido...
                     </button>
                   </div>
                 </>

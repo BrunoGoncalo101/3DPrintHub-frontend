@@ -1,103 +1,76 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useAuth } from "../context/useAuth.js";
 import {
   listarEncomendasAdmin,
-  mudarEstadoAdmin,
-  obterHistoricoAdmin,
-} from "../services/adminEncomendasService.js";
+  mudarEstadoEncomenda,
+  obterHistorico,
+} from "../services/adminService.js";
+import { referencia } from "../services/encomendasService.js";
 import {
-  ROTULOS_ACAO,
+  ROTULO_ACAO,
+  TRANSICOES,
   classeEstadoAdmin,
-  proximosEstados,
+  rotuloEstado,
 } from "../utils/admin.js";
-import {
-  FASES_CLIENTE,
-  faseEstado,
-  formatarData,
-  nomeEstado,
-} from "../utils/encomendas.js";
+import { FASES, formatarData, posicaoFase } from "../utils/encomendas.js";
 import { formatarPreco } from "../utils/precos.js";
 import "../styles/Admin.css";
 
-// A API não tem um pedido só para uma encomenda de admin:
-// vem da lista (cliente, total, estado) e do histórico de estados.
-async function carregar(numero) {
-  const [lista, historico] = await Promise.all([
-    listarEncomendasAdmin(),
-    obterHistoricoAdmin(numero),
-  ]);
-  return {
-    encomenda: lista.find((e) => e.numero === numero) ?? null,
-    historico,
-  };
-}
-
 export default function AdminEncomendaPage() {
+  // Na rota, este valor é o id da encomenda (ex.: 12)
   const { numero } = useParams();
-  const { terminarSessao } = useAuth();
-  // O resultado guarda o número a que pertence, para não mostrar outra encomenda
-  const [resultado, setResultado] = useState({
-    numero: null,
-    encomenda: null,
-    historico: [],
-    erro: "",
-  });
+
+  const [encomenda, setEncomenda] = useState(null);
+  const [historico, setHistorico] = useState([]);
+  const [aCarregar, setACarregar] = useState(true);
+  const [erro, setErro] = useState("");
+  const [recarregar, setRecarregar] = useState(0);
+
   const [escolhido, setEscolhido] = useState(null);
-  const [aviso, setAviso] = useState("");
   const [aGuardar, setAGuardar] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const [erroAcao, setErroAcao] = useState("");
 
   useEffect(() => {
-    let ativo = true; // evita atualizar o estado se a página já saiu
-
-    carregar(numero)
-      .then((dados) => {
-        if (ativo) setResultado({ numero, ...dados, erro: "" });
-      })
-      .catch((e) => {
+    let ativo = true;
+    Promise.all([listarEncomendasAdmin(), obterHistorico(numero)])
+      .then(([lista, hist]) => {
         if (!ativo) return;
-        if (e.status === 401) terminarSessao(); // sessão expirada
-        // 404: não existe
-        const erro = e.status === 404 ? "" : e.message;
-        setResultado({ numero, encomenda: null, historico: [], erro });
+        setEncomenda(lista.find((e) => e.id === Number(numero)) ?? null);
+        setHistorico(hist);
+        setErro("");
+      })
+      .catch((err) => {
+        if (ativo) setErro(err.message);
+      })
+      .finally(() => {
+        if (ativo) setACarregar(false);
       });
-
     return () => {
       ativo = false;
     };
-  }, [numero, terminarSessao]);
-
-  const { encomenda, historico, erro } = resultado;
+  }, [numero, recarregar]);
 
   async function guardar() {
-    if (!escolhido) return;
     setAGuardar(true);
+    setErroAcao("");
     setAviso("");
-
     try {
-      await mudarEstadoAdmin(numero, escolhido);
-      const dados = await carregar(numero);
-      setResultado({ numero, ...dados, erro: "" });
+      await mudarEstadoEncomenda(encomenda.id, escolhido);
       setEscolhido(null);
       setAviso("Estado guardado.");
-    } catch (e) {
-      if (e.status === 401) terminarSessao(); // sessão expirada
-      setAviso(e.message);
+      setRecarregar((n) => n + 1);
+    } catch (err) {
+      setErroAcao(err.message);
     } finally {
       setAGuardar(false);
     }
   }
 
-  function descartar() {
-    setEscolhido(null);
-    setAviso("");
-  }
-
-  if (resultado.numero !== numero) {
+  if (aCarregar) {
     return (
       <section className="admin">
-        <h1>Encomenda #{numero}</h1>
-        <p className="admin-vazio">A carregar a encomenda...</p>
+        <p className="admin-vazio">A carregar...</p>
       </section>
     );
   }
@@ -105,7 +78,7 @@ export default function AdminEncomendaPage() {
   if (erro || !encomenda) {
     return (
       <section className="admin">
-        <h1>{erro ? `Encomenda #${numero}` : "Encomenda não encontrada"}</h1>
+        <h1>Encomenda não encontrada</h1>
         <p className="admin-vazio">
           {erro || `Não existe nenhuma encomenda com a referência ${numero}.`}
         </p>
@@ -116,9 +89,9 @@ export default function AdminEncomendaPage() {
     );
   }
 
-  const fase = faseEstado(encomenda.estado);
-  const cancelada = encomenda.estado === "CANCELLED";
-  const opcoes = proximosEstados(encomenda.estado);
+  const cancelada = encomenda.status === "CANCELLED";
+  const posicao = posicaoFase(encomenda.status);
+  const destinos = TRANSICOES[encomenda.status] ?? [];
 
   return (
     <section className="admin">
@@ -128,16 +101,14 @@ export default function AdminEncomendaPage() {
 
       <div className="admin-titulo">
         <div className="admin-titulo-esq">
-          <h1>Encomenda #{encomenda.numero}</h1>
-          <span
-            className={`admin-estado ${classeEstadoAdmin(encomenda.estado)}`}
-          >
-            {nomeEstado(encomenda.estado)}
+          <h1>Encomenda #{referencia(encomenda.id)}</h1>
+          <span className={`admin-estado ${classeEstadoAdmin(encomenda.status)}`}>
+            {rotuloEstado(encomenda.status)}
           </span>
         </div>
         <p className="admin-titulo-dir">
-          <span>{formatarData(encomenda.data)}</span>
-          <strong>{formatarPreco(encomenda.total)}</strong>
+          <span>{formatarData(encomenda.createdAt)}</span>
+          <strong>{formatarPreco(Number(encomenda.total))}</strong>
         </p>
       </div>
 
@@ -145,36 +116,27 @@ export default function AdminEncomendaPage() {
         <div className="admin-cartao-topo">
           <h2>Fluxo e Alteração de Estado</h2>
           <span className="admin-mono">
-            {cancelada
-              ? "Cancelada"
-              : `Fase ${String(fase + 1).padStart(2, "0")} de ${String(FASES_CLIENTE.length).padStart(2, "0")}`}
+            {cancelada ? "Cancelada" : `Fase ${posicao + 1} de ${FASES.length}`}
           </span>
         </div>
 
         <ol className="admin-fases">
-          {FASES_CLIENTE.map((nome, indice) => {
+          {FASES.map((fase, indice) => {
             let classe = "admin-fase";
-            if (!cancelada && indice < fase) {
-              classe += " feita";
-            } else if (!cancelada && indice === fase) {
-              classe += " atual";
-            }
+            if (!cancelada && indice < posicao) classe += " feita";
+            else if (!cancelada && indice === posicao) classe += " atual";
             return (
-              <li key={nome} className={classe}>
+              <li key={fase.estado} className={classe}>
                 <span className="admin-fase-bolinha">
-                  {!cancelada && indice < fase
-                    ? "✓"
-                    : String(indice + 1).padStart(2, "0")}
+                  {!cancelada && indice < posicao ? "✓" : indice + 1}
                 </span>
-                <span>
-                  {String(indice + 1).padStart(2, "0")} {nome}
-                </span>
+                <span>{fase.nome}</span>
               </li>
             );
           })}
         </ol>
 
-        {opcoes.length === 0 ? (
+        {destinos.length === 0 ? (
           <p className="admin-nota">
             {cancelada
               ? "Esta encomenda foi cancelada e já não pode mudar de estado."
@@ -184,18 +146,18 @@ export default function AdminEncomendaPage() {
           <>
             <p className="admin-mono admin-rotulo">Definir próxima fase:</p>
             <div className="admin-opcoes">
-              {opcoes.map((estado) => (
+              {destinos.map((destino) => (
                 <button
-                  key={estado}
+                  key={destino}
                   type="button"
-                  className={`admin-opcao ${estado === "CANCELLED" ? "perigo" : ""} ${escolhido === estado ? "ativa" : ""}`}
-                  onClick={() => setEscolhido(estado)}
+                  className={`admin-opcao ${destino === "CANCELLED" ? "perigo" : ""} ${escolhido === destino ? "ativa" : ""}`}
+                  onClick={() => setEscolhido(destino)}
                 >
-                  {ROTULOS_ACAO[estado]}
+                  {ROTULO_ACAO[destino]}
                   <span aria-hidden="true">
-                    {escolhido === estado
+                    {escolhido === destino
                       ? "✓"
-                      : estado === "CANCELLED"
+                      : destino === "CANCELLED"
                         ? "✕"
                         : "→"}
                   </span>
@@ -204,11 +166,12 @@ export default function AdminEncomendaPage() {
             </div>
 
             <div className="admin-guardar">
+              <span />
               <div className="admin-guardar-botoes">
                 <button
                   type="button"
                   className="admin-botao admin-botao-escuro"
-                  onClick={descartar}
+                  onClick={() => setEscolhido(null)}
                 >
                   Descartar
                 </button>
@@ -230,36 +193,47 @@ export default function AdminEncomendaPage() {
             {aviso}
           </p>
         )}
+        {erroAcao && (
+          <p className="admin-aviso" role="alert">
+            {erroAcao}
+          </p>
+        )}
       </div>
 
       <div className="admin-duas-colunas">
         <div className="admin-cartao">
           <div className="admin-cartao-topo">
             <h2>Cliente</h2>
-            <span className="admin-etiqueta">
-              {encomenda.artigos === 1
-                ? "1 artigo"
-                : `${encomenda.artigos} artigos`}
-            </span>
           </div>
           <div className="admin-dados">
             <div>
               <p className="admin-mono admin-rotulo">Nome</p>
-              <p className="admin-forte">{encomenda.cliente}</p>
+              <p className="admin-forte">{encomenda.customerName}</p>
+              <p>
+                <a
+                  href={`mailto:${encomenda.customerEmail}`}
+                  className="admin-link"
+                >
+                  {encomenda.customerEmail}
+                </a>
+              </p>
             </div>
             <div>
-              <p className="admin-mono admin-rotulo">Email</p>
-              {encomenda.email ? (
-                <p>
-                  <a href={`mailto:${encomenda.email}`} className="admin-link">
-                    {encomenda.email}
-                  </a>
-                </p>
-              ) : (
-                <p className="admin-suave">Sem email</p>
-              )}
+              <p className="admin-mono admin-rotulo">Resumo</p>
+              <p>
+                {encomenda.itemCount === 1
+                  ? "1 artigo"
+                  : `${encomenda.itemCount} artigos`}
+              </p>
+              <p className="admin-forte">
+                {formatarPreco(Number(encomenda.total))}
+              </p>
             </div>
           </div>
+          <p className="admin-nota">
+            Artigos, morada e contactos completos ficam disponíveis quando o
+            back-end tiver o detalhe de encomenda para administradores.
+          </p>
         </div>
 
         <div className="admin-cartao">
@@ -267,15 +241,20 @@ export default function AdminEncomendaPage() {
             <h2>Histórico de Estados</h2>
           </div>
           {historico.length === 0 ? (
-            <p className="admin-suave">Ainda sem alterações de estado.</p>
+            <p className="admin-vazio">Ainda sem alterações de estado.</p>
           ) : (
-            historico.map((h) => (
-              <p key={`${h.quando}-${h.para}`} className="admin-mono">
-                {formatarData(h.quando)} ·{" "}
-                {h.de ? `${nomeEstado(h.de)} → ` : ""}
-                {nomeEstado(h.para)} · {h.por ?? "Sistema"}
-              </p>
-            ))
+            <ul className="admin-historico">
+              {historico.map((h, indice) => (
+                <li key={indice}>
+                  <span>
+                    {rotuloEstado(h.previousStatus)} → {rotuloEstado(h.newStatus)}
+                  </span>
+                  <small className="admin-suave">
+                    {h.changedBy} · {formatarData(h.changedAt)}
+                  </small>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>

@@ -1,0 +1,95 @@
+.pf-page {
+  --pf-bg: #0b0f1a;
+  --pf-card: #131826;
+  --pf-input: #1a2032;
+  --pf-borda: #232b40;
+  --pf-texto: #e8ecf5;
+  --pf-suave: #8b95ad;
+  --pf-azul: #38bdf8;
+
+  background: var(--pf-bg);
+  color: var(--pf-texto);
+  padding: 40px 24px;
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+}
+
+.pf-card {
+  width: 100%;
+  max-width: 640px;
+  box-sizing: border-box;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-borda);
+  border-radius: 14px;
+  padding: 32px;
+}
+
+.pf-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pf-card h1 { font-size: 30px; margin: 0; }
+.pf-card h2 { font-size: 22px; margin: 0 0 8px; }
+.pf-suave { color: var(--pf-suave); }
+
+.pf-dados { display: grid; gap: 16px; margin: 24px 0 0; }
+.pf-dados div { display: grid; gap: 4px; }
+.pf-dados dt,
+.pf-campo label {
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pf-suave);
+}
+.pf-dados dd { margin: 0; word-break: break-word; }
+
+.pf-campo { display: grid; gap: 8px; margin: 16px 0; }
+.pf-campo input,
+.pf-campo textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--pf-input);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: var(--pf-texto);
+  font-size: 15px;
+  font-family: inherit;
+}
+.pf-campo input:focus,
+.pf-campo textarea:focus { outline: none; border-color: var(--pf-azul); }
+.pf-campo input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.pf-botoes { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; }
+.pf-btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #7c3aed, #38bdf8);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.pf-btn-escuro { background: var(--pf-input); }
+.pf-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.pf-erro {
+  background: #2d1519;
+  border: 1px solid #5b2229;
+  color: #fca5a5;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.pf-ok {
+  background: #142a1e;
+  border: 1px solid #1f5a37;
+  color: #86efac;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .pf-card { padding: 20px; }
+}
