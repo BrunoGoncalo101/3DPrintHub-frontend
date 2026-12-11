@@ -91,7 +91,7 @@ export default function PerfilPage() {
     return (
       <main className="pf-page">
         <section className="pf-card">
-          <h1>O meu perfil</h1>
+          <h1>O meu Perfil</h1>
           <p className="pf-erro">{erro || "Não foi possível carregar o perfil."}</p>
         </section>
       </main>
@@ -102,7 +102,7 @@ export default function PerfilPage() {
     <main className="pf-page">
       <section className="pf-card">
         <div className="pf-topo">
-          <h1>O meu perfil</h1>
+          <h1>O meu Perfil</h1>
           {!aEditar && (
             <button type="button" className="pf-btn" onClick={comecarEdicao}>
               Editar

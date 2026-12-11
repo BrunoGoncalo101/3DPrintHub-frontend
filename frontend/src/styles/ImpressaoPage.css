@@ -84,3 +84,14 @@
 }
 .im-quote-linhas { display: grid; gap: 8px; text-align: left; margin: 16px 0; }
 .im-quote-linhas p { display: flex; justify-content: space-between; margin: 0; }
+
+/* Na página inicial o formulário fica sem fundo nem margens à volta,
+   só o cartão (esta regra perdeu-se num merge) */
+.im-page-inicio {
+  padding: 0;
+  background: transparent;
+}
+
+.im-page-inicio .im-card h1 {
+  font-size: 24px;
+}
