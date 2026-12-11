@@ -85,6 +85,8 @@ export default function Header() {
             <NavLink to="/admin/estatisticas">Estatísticas</NavLink>
             {/* (stock) */}
             <NavLink to="/admin/stock">Stock</NavLink>
+            {/* (auditoria) */}
+            <NavLink to="/admin/auditoria">Auditoria</NavLink>
           </>
         ) : (
           <>
