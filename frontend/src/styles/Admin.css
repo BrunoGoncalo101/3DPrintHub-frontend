@@ -1084,3 +1084,27 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Stock: a tabela do admin com 5 colunas */
+.admin-stock-grelha {
+  grid-template-columns: 1.3fr 1.3fr 1fr 1.3fr 0.8fr;
+  min-width: 760px;
+}
+
+.admin-stock-cor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-stock-input {
+  width: 100%;
+  max-width: 160px;
+  padding: 8px 10px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
