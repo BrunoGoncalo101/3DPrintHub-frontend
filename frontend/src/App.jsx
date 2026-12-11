@@ -27,6 +27,7 @@ import { useAdmin } from "./context/useAdmin.js";
 import ImpressaoPage from "./pages/ImpressaoPage.jsx";
 import PedidosPage from "./pages/PedidosPage.jsx";
 import AdminUtilizadoresPage from "./pages/AdminUtilizadoresPage.jsx";
+import AdminCategoriasPage from "./pages/AdminCategoriasPage.jsx";
 
 export default function App() {
   const { modoAdmin } = useAdmin();
@@ -156,6 +157,12 @@ export default function App() {
               </RotaAdmin>
             }
           />
+          <Route path="/admin/categorias" element={
+    <RotaAdmin>
+      <AdminCategoriasPage />
+    </RotaAdmin>
+  }
+/>
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

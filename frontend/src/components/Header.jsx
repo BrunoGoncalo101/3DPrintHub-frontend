@@ -98,6 +98,7 @@ export default function Header() {
               <NavLink to="/encomendas">As Minhas Encomendas</NavLink>
             )}
             <NavLink to="/admin/utilizadores">Utilizadores</NavLink>
+            <NavLink to="/admin/categorias">Categorias</NavLink>
           </>
         )}
       </nav>
