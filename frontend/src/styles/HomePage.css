@@ -25,6 +25,14 @@
   padding: 56px 0 80px;
 }
 
+/* Topo em duas colunas, texto à esquerda e formulário STL à direita */
+.topo-grelha {
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  gap: 48px;
+  align-items: center;
+}
+
 .topo-titulo {
   max-width: 760px;
   margin: 0 0 24px;
@@ -244,6 +252,11 @@
 @media (max-width: 900px) {
   .topo-titulo {
     font-size: 36px;
+  }
+
+  /* No telemóvel o formulário fica por baixo do texto */
+  .topo-grelha {
+    grid-template-columns: 1fr;
   }
 
   .garantias-grelha,

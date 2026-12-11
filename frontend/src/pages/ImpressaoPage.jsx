@@ -100,6 +100,12 @@ function ImpressaoPage() {
   // Passos 1 e 2: envia o ficheiro (se ainda não foi enviado) e pede o orçamento
   async function handleSubmit(e) {
     e.preventDefault();
+    // Na página inicial qualquer pessoa vê o formulário,
+    // mas para pedir o orçamento é preciso ter sessão
+    if (!autenticado) {
+      navigate("/login", { state: { de: "/impressao" } });
+      return;
+    }
     if (!ficheiro) {
       setErro("Escolhe um ficheiro STL.");
       return;
@@ -165,7 +171,8 @@ function ImpressaoPage() {
   }
 
   return (
-    <main className="im-page">
+    // Na página inicial não usa <main> nem o fundo da página
+    <Contentor className={naInicio ? "im-page im-page-inicio" : "im-page"}>
       <section className="im-card">
         <h1>Impressão Sob Medida (STL)</h1>
         <p className="im-suave">
@@ -309,7 +316,7 @@ function ImpressaoPage() {
           </button>
         </section>
       )}
-    </main>
+    </Contentor>
   );
 }
 

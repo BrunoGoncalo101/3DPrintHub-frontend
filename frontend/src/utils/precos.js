@@ -1,6 +1,7 @@
-// Valores de teste: o cálculo real de portes está fora do âmbito do projeto.
-// Ficam aqui para o carrinho e o checkout usarem sempre os mesmos números.
-export const LIMITE_PORTES_GRATIS = 30;
+// Os portes seguem as regras do back-end (OrderService): 4,99 € de portes,
+// grátis a partir de 50 €. Ficam aqui para o carrinho, o checkout e as
+// encomendas usarem sempre os mesmos números.
+export const LIMITE_PORTES_GRATIS = 50;
 export const PORTES_FIXOS = 4.99;
 export const TAXA_IVA = 0.23;
 

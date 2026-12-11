@@ -4,7 +4,6 @@ import Button from "../components/Button.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import { get, urlImagem } from "../services/API.js";
 import { useCarrinho } from "../context/useCarrinho.js";
-import { useAuth } from "../context/useAuth.js";
 import { QUANTIDADE_MAXIMA } from "../context/CarrinhoContext.js";
 import "../styles/ProductPage.css";
  
@@ -18,7 +17,6 @@ function DetalheProduto({ produto, materiais, produtos }) {
   const [corId, setCorId] = useState(null);
   const [quantidade, setQuantidade] = useState(1);
   const { adicionar } = useCarrinho();
-  const { autenticado } = useAuth();
   const navigate = useNavigate();
   const [adicionado, setAdicionado] = useState(false);
   const [erroCarrinho, setErroCarrinho] = useState("");
@@ -59,18 +57,18 @@ function DetalheProduto({ produto, materiais, produtos }) {
     setAdicionado(false);
     setErroCarrinho("");
  
-    // O carrinho é de cada cliente, por isso é preciso ter sessão
-    if (!autenticado) {
-      setErroCarrinho("Inicia sessão para adicionar ao carrinho.");
-      return false;
-    }
- 
     // A API soma a quantidade se o produto, o material e a cor já estiverem no carrinho
     const erro = await adicionar({
       produtoId: produto.id,
       materialId: material.id,
       corId: cor.id,
       quantidade,
+      // Sem sessão o carrinho fica no browser, por isso guarda também estes dados
+      nome: produto.name,
+      imagem: urlImagem(produto.imageUrl),
+      nomeMaterial: material.name,
+      nomeCor: cor.name,
+      precoUnitario: Number(produto.basePrice),
     });
  
     if (erro) {
@@ -101,7 +99,7 @@ function DetalheProduto({ produto, materiais, produtos }) {
             {/* Se a imagem falhar, mostra o ⬡ como quando não há imagem */}
             {produto.imageUrl && !imagemFalhou ? (
               <img
-                src={urlImagem(produto.imageUrl)} // ALTERADO: junta o endereço da API
+                src={urlImagem(produto.imageUrl)} // Junta o endereço da API
                 alt={produto.name}
                 onError={() => setImagemFalhou(true)}
               />
@@ -109,21 +107,14 @@ function DetalheProduto({ produto, materiais, produtos }) {
               <span className="produto-sem-imagem">⬡</span>
             )}
           </div>
- 
-          <div className="produto-miniaturas">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="produto-miniatura">
-                <span>⬡</span>
-              </div>
-            ))}
-          </div>
+          {/* Removidas as miniaturas (cada produto só tem uma imagem) */}
         </div>
  
         <div className="produto-info">
           {/* category.name e name vêm da API */}
           <p className="produto-categoria">{produto.category?.name}</p>
           <h1>{produto.name}</h1>
-          {/* ALTERADO: a avaliação vem da API (rating), só aparece se existir */}
+          {/* A avaliação vem da API (rating), só aparece se existir */}
           {produto.rating != null && (
             <p className="produto-avaliacao">
               ★ {Number(produto.rating).toFixed(1)}{" "}
@@ -223,7 +214,7 @@ function DetalheProduto({ produto, materiais, produtos }) {
  
           {erroCarrinho && (
             <p className="produto-aviso" role="alert">
-              {erroCarrinho} {!autenticado && <Link to="/login">Entrar</Link>}
+              {erroCarrinho}
             </p>
           )}
  
@@ -275,7 +266,7 @@ function CarregarProduto({ id }) {
           category: categorias.find((c) => c.id === p.categoryId),
         });
  
-        // ALTERADO: tudo vem da API, já não se juntam os mocks
+        // Tudo vem da API, já não se juntam os mocks
         setDados({
           produto: comCategoria(produto),
           materiais,

@@ -1,4 +1,4 @@
-/* Páginas de administração (modo admin provisório) */
+/* Páginas de administração (modo admin) */
 .admin {
   max-width: 1280px;
   margin: 0 auto;
@@ -311,10 +311,10 @@
 .admin-tabela-cabecalho,
 .admin-tabela-linha {
   display: grid;
-  grid-template-columns: 1.1fr 1.3fr 1.4fr 1.4fr 0.8fr 0.9fr 1.3fr;
+  grid-template-columns: 1.2fr 1.7fr 0.8fr 0.9fr 1fr 1.5fr;
   gap: 16px;
   align-items: center;
-  min-width: 920px;
+  min-width: 820px;
   padding: 16px 20px;
   font-size: 14px;
 }
@@ -799,6 +799,11 @@
   gap: 12px;
 }
 
+/* Espaço entre o preço final e os botões */
+.admin-rejeitar + .admin-decisao {
+  margin-top: 14px;
+}
+
 .admin-decisao .admin-botao {
   padding: 14px;
 }
@@ -810,6 +815,8 @@
   font-size: 14px;
 }
 
+/* O campo do preço final usa o mesmo estilo da nota */
+.admin-rejeitar input,
 .admin-rejeitar textarea {
   padding: 10px 12px;
   font-family: var(--fonte);
@@ -818,6 +825,14 @@
   background-color: #11151f;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
+  color-scheme: dark; /* NOVO: setas do campo numérico em tema escuro */
+}
+
+/* Contorno ao clicar no campo, na cor do site (em vez do branco do browser) */
+.admin-rejeitar input:focus,
+.admin-rejeitar textarea:focus {
+  outline: none;
+  border-color: var(--cor-secundaria);
 }
 
 @media (max-width: 900px) {
@@ -838,4 +853,285 @@
   .admin-dados {
     grid-template-columns: 1fr;
   }
+}
+
+/* (gerir produtos): página de produtos do admin */
+.admin-produtos-grelha {
+  grid-template-columns: 2fr 1fr 0.8fr 0.8fr 1.6fr;
+}
+
+.admin-produto-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-produto-campos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.admin-produto-campos label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.admin-produto-campos input,
+.admin-produto-campos select,
+.admin-produto-campos textarea {
+  padding: 10px 12px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  color-scheme: dark;
+  background-color: #1e2433;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.admin-produto-campos input:focus,
+.admin-produto-campos select:focus,
+.admin-produto-campos textarea:focus {
+  outline: none;
+  border-color: var(--cor-secundaria);
+}
+
+.admin-produto-largo {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .admin-produto-campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* (gerir materiais e cores): página de materiais do admin */
+.admin-materiais {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-aviso-erro {
+  color: #fca5a5;
+  background-color: rgba(185, 28, 28, 0.1);
+  border-color: rgba(185, 28, 28, 0.4);
+}
+
+.admin-cores {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-cores li {
+  display: grid;
+  grid-template-columns: 28px 1fr 90px auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.admin-cor-amostra {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+}
+
+.admin-cor-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-cor-campos input {
+  padding: 10px 12px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  background-color: #1e2433;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.admin-cor-campos input[type="color"] {
+  width: 44px;
+  height: 42px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.admin-cor-campos input.admin-mono {
+  width: 100px;
+}
+
+@media (max-width: 800px) {
+  .admin-materiais {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* (estatísticas): painel de estatísticas do admin */
+.admin-stats-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.admin-stats-numero {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.admin-stats-colunas {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  overflow-x: auto;
+}
+
+.admin-stats-coluna {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 90px;
+}
+
+.admin-stats-pista {
+  display: flex;
+  align-items: flex-end;
+  width: 48px;
+  height: 200px;
+}
+
+.admin-stats-barra {
+  width: 100%;
+  min-height: 2px;
+  background-color: var(--cor-secundaria);
+  border-radius: 6px 6px 0 0;
+}
+
+.admin-stats-estados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.admin-stats-estado {
+  padding: 16px;
+  text-align: center;
+  background-color: #1e2433;
+  border-radius: var(--raio);
+}
+
+.admin-stats-linha {
+  display: grid;
+  grid-template-columns: 80px 1fr 140px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.admin-stats-pista-h {
+  display: flex;
+  height: 20px;
+  overflow: hidden;
+  background-color: #1e2433;
+  border-radius: 6px;
+}
+
+.admin-stats-loja {
+  background-color: var(--cor-secundaria);
+}
+
+.admin-stats-medida {
+  background-color: #d8b4fe;
+}
+
+.admin-stats-legenda {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.admin-stats-ponto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: 50%;
+}
+
+@media (max-width: 700px) {
+  .admin-stats-resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stats-linha {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Stock: a tabela do admin com 5 colunas */
+.admin-stock-grelha {
+  grid-template-columns: 1.3fr 1.3fr 1fr 1.3fr 0.8fr;
+  min-width: 760px;
+}
+
+.admin-stock-cor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-stock-input {
+  width: 100%;
+  max-width: 160px;
+  padding: 8px 10px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+/* Auditoria: a tabela do admin com 5 colunas */
+.admin-auditoria-grelha {
+  grid-template-columns: 1.1fr 1.6fr 2fr 1.1fr 2fr;
+  min-width: 980px;
+}
+
+.admin-auditoria-acao {
+  overflow-wrap: anywhere;
+}
+
+.admin-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-select {
+  min-width: 200px;
+  padding: 10px 14px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
 }

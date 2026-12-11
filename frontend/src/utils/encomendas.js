@@ -1,25 +1,36 @@
-import { FASES } from "../mocks/encomendas.js";
-import { calcularTotais } from "./precos.js";
+import { TAXA_IVA } from "./precos.js";
 
-// Nome do estado mostrado ao cliente (ex.: "Impressão" ou "Cancelada")
-export function nomeEstado(encomenda) {
-  return encomenda.cancelada ? "Cancelada" : FASES[encomenda.fase];
+// Estados da API pela ordem em que uma encomenda avança
+// (CANCELLED fica de fora: é um desvio, não uma fase)
+export const FASES = [
+  { estado: "PENDING_PAYMENT", nome: "Por pagar" },
+  { estado: "PAID", nome: "Paga" },
+  { estado: "PRINTING", nome: "Em impressão" },
+  { estado: "COMPLETED", nome: "Concluída" },
+  { estado: "SHIPPED", nome: "Enviada" },
+];
+
+// Posição do estado em FASES (-1 se for CANCELLED ou desconhecido)
+export function posicaoFase(estado) {
+  return FASES.findIndex((fase) => fase.estado === estado);
 }
 
-// Classe de cor do estado: concluída a verde, cancelada a vermelho, o resto a azul
-export function classeEstado(encomenda) {
-  if (encomenda.cancelada) return "estado-cancelada";
-  if (encomenda.fase === FASES.length - 1) return "estado-concluida";
+// Nome do estado mostrado ao cliente
+export function nomeEstado(estado) {
+  if (estado === "CANCELLED") return "Cancelada";
+  return FASES[posicaoFase(estado)]?.nome ?? String(estado ?? "—");
+}
+
+// Classe de cor: enviada a verde, cancelada a vermelho, o resto a azul
+export function classeEstado(estado) {
+  if (estado === "CANCELLED") return "estado-cancelada";
+  if (estado === "SHIPPED") return "estado-concluida";
   return "estado-curso";
 }
 
-// Subtotal, portes e total de uma encomenda (usa as mesmas regras do carrinho)
-export function totaisEncomenda(encomenda) {
-  const subtotal = encomenda.itens.reduce(
-    (soma, item) => soma + item.precoUnitario * item.quantidade,
-    0,
-  );
-  return { subtotal, ...calcularTotais(subtotal, encomenda.itens.length > 0) };
+// IVA que já vem incluído no total (os preços já têm IVA)
+export function ivaIncluido(total) {
+  return (total / (1 + TAXA_IVA)) * TAXA_IVA;
 }
 
 // Data em formato português (ex.: "10/11/2026, 11:42")
