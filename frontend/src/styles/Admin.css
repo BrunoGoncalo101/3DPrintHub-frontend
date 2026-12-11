@@ -799,6 +799,11 @@
   gap: 12px;
 }
 
+/* Espaço entre o preço final e os botões */
+.admin-rejeitar + .admin-decisao {
+  margin-top: 14px;
+}
+
 .admin-decisao .admin-botao {
   padding: 14px;
 }
@@ -810,6 +815,8 @@
   font-size: 14px;
 }
 
+/* O campo do preço final usa o mesmo estilo da nota */
+.admin-rejeitar input,
 .admin-rejeitar textarea {
   padding: 10px 12px;
   font-family: var(--fonte);
@@ -818,6 +825,14 @@
   background-color: #11151f;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
+  color-scheme: dark; /* NOVO: setas do campo numérico em tema escuro */
+}
+
+/* Contorno ao clicar no campo, na cor do site (em vez do branco do browser) */
+.admin-rejeitar input:focus,
+.admin-rejeitar textarea:focus {
+  outline: none;
+  border-color: var(--cor-secundaria);
 }
 
 @media (max-width: 900px) {

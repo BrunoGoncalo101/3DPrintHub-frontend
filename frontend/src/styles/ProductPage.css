@@ -56,23 +56,6 @@
   border-radius: 4px;
 }
 
-.produto-miniaturas {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.produto-miniatura {
-  aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cor-texto-secundario);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-}
-
 .produto-categoria {
   margin: 0 0 8px;
   font-size: 12px;
@@ -257,13 +240,13 @@
     width: 100%;
   }
 
-  /* ALTERADO (tarefa 91): caixa da quantidade com altura de toque confortável */
+  /* Caixa da quantidade com altura de toque confortável */
   .produto-quantidade {
     justify-content: center;
     height: 44px;
   }
 
-  /* NOVO (tarefa 91): relacionados em 2 colunas */
+  /* Relacionados em 2 colunas */
   .produto-relacionados-grelha {
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;

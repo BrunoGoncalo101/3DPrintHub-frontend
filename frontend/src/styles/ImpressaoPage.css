@@ -82,3 +82,5 @@
 @media (max-width: 600px) {
   .im-duas { grid-template-columns: 1fr; }
 }
+.im-quote-linhas { display: grid; gap: 8px; text-align: left; margin: 16px 0; }
+.im-quote-linhas p { display: flex; justify-content: space-between; margin: 0; }

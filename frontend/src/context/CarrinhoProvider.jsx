@@ -30,6 +30,31 @@ function lerCarrinhoConvidado() {
   }
 }
 
+// Quando a pessoa entra na conta, junta ao carrinho da API
+// os artigos que tinha como convidado. Devolve true se havia artigos.
+// Se um artigo falhar (ex.: sem stock), os outros passam na mesma.
+async function juntarCarrinhoConvidado() {
+  const artigos = lerCarrinhoConvidado();
+  if (artigos.length === 0) return false;
+
+  // Apaga já do browser para os artigos não serem enviados duas vezes
+  localStorage.removeItem(CHAVE_CONVIDADO);
+
+  for (const artigo of artigos) {
+    try {
+      await adicionarItem({
+        produtoId: artigo.produtoId,
+        materialId: artigo.materialId,
+        corId: artigo.corId,
+        quantidade: artigo.quantidade,
+      });
+    } catch {
+      // ignora este artigo e continua
+    }
+  }
+  return true;
+}
+
 export default function CarrinhoProvider({ children }) {
   const { token, autenticado, terminarSessao } = useAuth();
   // O carrinho guarda a sessão a que pertence, para nunca mostrar o carrinho de outra pessoa
@@ -72,7 +97,11 @@ export default function CarrinhoProvider({ children }) {
     if (!token) return;
 
     let ativo = true; // evita atualizar o estado se o componente já saiu
-    obterCarrinho()
+    juntarCarrinhoConvidado() // Primeiro passa os artigos do convidado para a conta
+      .then((juntou) => {
+        if (juntou) setConvidado([]);
+        return obterCarrinho();
+      })
       .then((dados) => {
         if (!ativo) return;
         setCarrinho({ token, itens: dados.itens, total: dados.total });
