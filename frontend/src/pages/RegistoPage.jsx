@@ -211,8 +211,8 @@ function RegistoPage() {
               required
             />
             <span>
-              Li e aceito os <a href="#">Termos de Serviço</a> e a{" "}
-              <a href="#">Política de Privacidade</a> de Fabrico Aditivo.
+              Li e aceito os Termos de Serviço e a Política de Privacidade de
+              Fabrico Aditivo.
             </span>
           </label>
 

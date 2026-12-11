@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../components/Button.jsx";
+import { useAuth } from "../context/useAuth.js";
 import { useCarrinho } from "../context/useCarrinho.js";
-import { criarEncomenda } from "../services/encomendasService.js";
+import {
+  criarEncomenda,
+  criarEncomendaConvidado,
+  pagarEncomenda, 
+  pagarEncomendaConvidado, 
+} from "../services/encomendasService.js";
 import { calcularTotais, formatarPreco } from "../utils/precos.js";
 import {
+  mascararCodigoPostal,
   validarCodigoPostal,
   validarEmail,
   validarNif,
@@ -93,6 +100,7 @@ function Campo({ id, rotulo, valor, aoMudar, erro, extra, ...resto }) {
 }
 
 export default function CheckoutPage() {
+  const { autenticado } = useAuth();
   const { itens, subtotal, limpar } = useCarrinho();
   const [dados, setDados] = useState(DADOS_VAZIOS);
   const [tipoCliente, setTipoCliente] = useState("particular");
@@ -102,6 +110,7 @@ export default function CheckoutPage() {
   const [confirmacao, setConfirmacao] = useState(null);
   const [aEnviar, setAEnviar] = useState(false);
   const [erroApi, setErroApi] = useState("");
+  const [imagensFalhadas, setImagensFalhadas] = useState([]); // Ids dos itens cuja imagem não carregou
 
   const { portesGratis, portes, total, iva } = calcularTotais(
     subtotal,
@@ -121,16 +130,35 @@ export default function CheckoutPage() {
     setAEnviar(true);
 
     try {
-      // A API cria a encomenda com o carrinho e devolve o número
+      // Com sessão a API usa o carrinho dela; sem sessão enviamos os artigos
       const moradaEntrega = `${dados.nome.trim()}, ${dados.morada.trim()}, ${dados.codigoPostal.trim()} ${dados.localidade.trim()}`;
-      const encomenda = await criarEncomenda(moradaEntrega);
+      const encomenda = autenticado
+        ? await criarEncomenda(moradaEntrega)
+        : await criarEncomendaConvidado({
+            nome: dados.nome.trim(),
+            email: dados.email.trim(),
+            telemovel: dados.telemovel.trim(),
+            moradaEntrega,
+            itens,
+          });
+
+      limpar(); // o back-end já esvaziou o carrinho
+
+      // Paga a encomenda (pagamento simulado da API).
+      // Se o pagamento falhar, a encomenda fica criada mas "Por pagar".
+      let paga = true;
+      try {
+        if (autenticado) await pagarEncomenda(encomenda.id);
+        else await pagarEncomendaConvidado(encomenda.id, dados.email.trim());
+      } catch {
+        paga = false;
+      }
 
       setConfirmacao({
         numero: encomenda.numero,
-        total, // o total que o cliente viu (com portes), a API só soma os artigos
-        email: dados.email.trim(),
+        total: encomenda.total, // o total guardado pela API (artigos + portes)
+        paga, 
       });
-      limpar(); // o back-end já esvaziou o carrinho
     } catch (e) {
       // Mostra o erro da API e deixa o carrinho como está
       setErroApi(e.message);
@@ -148,12 +176,16 @@ export default function CheckoutPage() {
         <p>
           Número da encomenda: <strong>{confirmacao.numero}</strong>
         </p>
+        {/* O email é simulado no back-end, por isso não dizemos que foi enviado */}
         <p>
-          Total: <strong>{formatarPreco(confirmacao.total)}</strong>. Enviámos a
-          confirmação para {confirmacao.email}.
+          Total: <strong>{formatarPreco(confirmacao.total)}</strong>. Guarde o
+          número da encomenda para a acompanhar.
         </p>
+        {/* Diz se o pagamento (simulado) ficou feito */}
         <p className="checkout-nota">
-          Pagamento simulado: o back-end ainda não tem pagamentos.
+          {confirmacao.paga
+            ? "Pagamento simulado concluído: a encomenda está paga."
+            : "Não foi possível concluir o pagamento: a encomenda ficou por pagar."}
         </p>
         <Link to="/" className="checkout-link">
           ← Voltar à página inicial
@@ -206,6 +238,11 @@ export default function CheckoutPage() {
               <span>01.</span> Dados de Envio &amp; Entrega
             </legend>
             <p className="checkout-zona">Portugal Continental &amp; Ilhas</p>
+            {!autenticado && (
+              <p className="checkout-nota">
+                A comprar como convidado, sem conta.
+              </p>
+            )}
 
             <Campo
               id="nome"
@@ -249,8 +286,12 @@ export default function CheckoutPage() {
                 id="codigoPostal"
                 rotulo="Código Postal"
                 placeholder="0000-000"
+                inputMode="numeric"
+                maxLength={8}
                 valor={dados.codigoPostal}
-                aoMudar={mudarCampo}
+                aoMudar={(campo, valor) =>
+                  mudarCampo(campo, mascararCodigoPostal(valor))
+                }
                 erro={erros.codigoPostal}
                 autoComplete="postal-code"
               />
@@ -374,9 +415,9 @@ export default function CheckoutPage() {
                 onChange={(e) => setAceitou(e.target.checked)}
               />
               <span>
-                Concordo com os <a href="#termos">Termos de Produção Aditiva</a>{" "}
-                e com a <a href="#nda">política de confidencialidade (NDA)</a>{" "}
-                para proteção integral de ficheiros CAD/STL proprietários.
+                Concordo com os Termos de Produção Aditiva e com a política de
+                confidencialidade (NDA) para proteção integral de ficheiros
+                CAD/STL proprietários.
               </span>
             </label>
             {erros.termos && <p className="checkout-erro">{erros.termos}</p>}
@@ -407,7 +448,20 @@ export default function CheckoutPage() {
           <ul className="checkout-itens">
             {itens.map((item) => (
               <li key={item.id}>
-                <div className="checkout-miniatura">⬡</div>
+                <div className="checkout-miniatura">
+                  {/* Mostra a imagem do produto; se não houver ou falhar, fica o ⬡ */}
+                  {item.imagem && !imagensFalhadas.includes(item.id) ? (
+                    <img
+                      src={item.imagem}
+                      alt={item.nome}
+                      onError={() =>
+                        setImagensFalhadas((ids) => [...ids, item.id])
+                      }
+                    />
+                  ) : (
+                    "⬡"
+                  )}
+                </div>
                 <div>
                   <p className="checkout-item-nome">{item.nome}</p>
                   <p className="checkout-item-info">

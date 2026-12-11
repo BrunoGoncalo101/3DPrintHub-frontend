@@ -117,31 +117,6 @@
   font-size: 13px;
 }
 
-/* Opções */
-.login-opcoes {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  font-size: 14px;
-}
-
-.login-opcoes a {
-  color: var(--lg-azul);
-  text-decoration: none;
-}
-
-.login-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--lg-suave);
-}
-
-.login-check input {
-  accent-color: var(--lg-roxo);
-}
-
 /* Botão principal */
 .login-btn {
   width: 100%;
@@ -152,31 +127,6 @@
   color: #fff;
   font-size: 15px;
   font-weight: 600;
-  cursor: pointer;
-}
-
-/* Social */
-.login-divisor {
-  text-align: center;
-  margin: 24px 0;
-  font-family: monospace;
-  font-size: 11px;
-  color: var(--lg-suave);
-}
-
-.login-sociais {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.login-sociais button {
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid var(--lg-borda);
-  background: var(--lg-input);
-  color: var(--lg-texto);
-  font-size: 15px;
   cursor: pointer;
 }
 
@@ -197,4 +147,25 @@
   font-family: monospace;
   font-size: 11px;
   color: var(--lg-suave);
+}
+
+/* Mensagem de sucesso da recuperação da palavra-passe */
+.login-sucesso {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 10px;
+}
+
+/* Link "Esqueceste-te da palavra-passe?" */
+.login-esqueci {
+  margin: -6px 0 16px;
+  text-align: right;
+  font-size: 14px;
+}
+
+.login-esqueci a {
+  color: var(--lg-azul);
 }

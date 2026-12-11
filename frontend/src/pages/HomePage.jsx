@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "../styles/HomePage.css";
 import ProductCard from "../components/ProductCard.jsx";
 import { get } from "../services/API.js";
+import ImpressaoPage from "./ImpressaoPage.jsx"; 
 
 // Os 3 números da secção de topo
 const numeros = [
@@ -62,13 +63,13 @@ export default function Home() {
   const [erro, setErro] = useState("");
 
   // Pede os produtos ao back quando a página abre
-  useEffect(() => {
+    useEffect(() => {
     let ativo = true;
 
-    get("/products?size=100") 
+    get("/products?size=100")
       .then((dados) => {
-      const lista = Array.isArray(dados) ? dados : dados.content || [];
-       if (ativo) setProdutos(lista); // ALTERADO: já não junta os mocks
+        const lista = Array.isArray(dados) ? dados : dados.content || [];
+        if (ativo) setProdutos(lista); // ALTERADO: já não junta os mocks
       })
       .catch((e) => {
         if (ativo) setErro(e.message);
@@ -87,39 +88,47 @@ export default function Home() {
     <>
       {/* 1. Topo */}
       <section className="home-topo">
-        <div className="home-conteudo">
-          <h1 className="topo-titulo">
-            A engenharia da <br />
-            <span className="texto-gradiente">Impressão 3D</span> ao teu
-            alcance.
-          </h1>
+        {/* Otopo passou a ter duas colunas (texto e formulário STL) */}
+        <div className="home-conteudo topo-grelha">
+          <div>
+            <h1 className="topo-titulo">
+              A engenharia da <br />
+              <span className="texto-gradiente">Impressão 3D</span> ao teu
+              alcance.
+            </h1>
 
-          <p className="topo-texto">
-            Transformamos modelos digitais em peças funcionais de rigor
-            industrial e acabamento de exposição. FDM de alta velocidade, SLA
-            Resina 8K e polímeros reforçados com fibra de carbono.
-          </p>
+            <p className="topo-texto">
+              Transformamos modelos digitais em peças funcionais de rigor
+              industrial e acabamento de exposição. FDM de alta velocidade, SLA
+              Resina 8K e polímeros reforçados com fibra de carbono.
+            </p>
 
-          <div className="topo-botoes">
-            <Link to="/catalogo" className="botao-gradiente">
-              <span>
-                Explorar Catálogo
-                <span className="material-symbols-outlined">arrow_forward</span>
-              </span>
-            </Link>
-            <Link to="/impressao" className="botao-contorno">
-              Pedir Orçamento Instantâneo
-            </Link>
+            <div className="topo-botoes">
+              <Link to="/catalogo" className="botao-gradiente">
+                <span>
+                  Explorar Catálogo
+                  <span className="material-symbols-outlined">
+                    arrow_forward
+                  </span>
+                </span>
+              </Link>
+              <Link to="/impressao" className="botao-contorno">
+                Pedir Orçamento Instantâneo
+              </Link>
+            </div>
+
+            <div className="topo-numeros">
+              {numeros.map((item) => (
+                <div key={item.legenda}>
+                  <p className="numero-valor">{item.valor}</p>
+                  <p className="numero-legenda">{item.legenda}</p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="topo-numeros">
-            {numeros.map((item) => (
-              <div key={item.legenda}>
-                <p className="numero-valor">{item.valor}</p>
-                <p className="numero-legenda">{item.legenda}</p>
-              </div>
-            ))}
-          </div>
+          {/* O mesmo formulário da página de impressão sob medida */}
+          <ImpressaoPage naInicio />
         </div>
       </section>
       {/* 2. Barra de garantias */}

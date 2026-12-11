@@ -4,12 +4,12 @@ import "./Header.css";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import { useAdmin } from "../context/useAdmin.js";
-import NotificationBell from "./NotificationBell.jsx"; // NOVO (tarefa 115)
+import NotificationBell from "./NotificationBell.jsx";
 
 export default function Header() {
   // Número de artigos no carrinho (muda sempre que se adiciona ou remove)
   const { totalItens } = useCarrinho();
-  const { autenticado, terminarSessao } = useAuth();
+  const { autenticado, admin, terminarSessao } = useAuth();
   const { modoAdmin, alterarModoAdmin } = useAdmin();
   const navigate = useNavigate();
 
@@ -18,7 +18,7 @@ export default function Header() {
     navigate("/");
   }
 
-  // PROVISÓRIO: liga e desliga o modo admin sem API (ver AdminProvider)
+  // Liga e desliga o modo admin (o botão só aparece a contas de administrador)
   function alternarAdmin() {
     alterarModoAdmin(!modoAdmin);
     navigate(modoAdmin ? "/" : "/admin/encomendas");
@@ -35,14 +35,16 @@ export default function Header() {
         </Link>
         {modoAdmin && <span className="marca-admin">Admin</span>}
 
-        <button
-          type="button"
-          className="auth-botao auth-botao-contorno botao-modo-admin"
-          onClick={alternarAdmin}
-          title="Botão provisório, sem API: sai quando houver login com perfil de admin"
-        >
-          {modoAdmin ? "Sair do modo admin" : "Modo admin"}
-        </button>
+        {/* O botão só aparece a quem entrou com uma conta de administrador */}
+        {admin && (
+          <button
+            type="button"
+            className="auth-botao auth-botao-contorno botao-modo-admin"
+            onClick={alternarAdmin}
+          >
+            {modoAdmin ? "Sair do modo admin" : "Modo admin"}
+          </button>
+        )}
 
         {/* O sino só aparece com sessão iniciada */}
         {autenticado && <NotificationBell />}
@@ -75,6 +77,16 @@ export default function Header() {
           <>
             <NavLink to="/admin/encomendas">Lista de Encomendas</NavLink>
             <NavLink to="/admin/ficheiros">Ficheiros</NavLink>
+            {/* (gerir produtos) */}
+            <NavLink to="/admin/produtos">Produtos</NavLink>
+            {/* (gerir materiais e cores) */}
+            <NavLink to="/admin/materiais">Materiais</NavLink>
+            {/* (estatísticas) */}
+            <NavLink to="/admin/estatisticas">Estatísticas</NavLink>
+            {/* (stock) */}
+            <NavLink to="/admin/stock">Stock</NavLink>
+            {/* (auditoria) */}
+            <NavLink to="/admin/auditoria">Auditoria</NavLink>
           </>
         ) : (
           <>
