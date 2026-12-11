@@ -82,12 +82,5 @@
 @media (max-width: 600px) {
   .im-duas { grid-template-columns: 1fr; }
 }
-/* Formulário dentro da página inicial (sem fundo nem margens da página) */
-.im-page-inicio {
-  padding: 0;
-  background: transparent;
-}
-
-.im-page-inicio .im-card h1 {
-  font-size: 24px;
-}
+.im-quote-linhas { display: grid; gap: 8px; text-align: left; margin: 16px 0; }
+.im-quote-linhas p { display: flex; justify-content: space-between; margin: 0; }
