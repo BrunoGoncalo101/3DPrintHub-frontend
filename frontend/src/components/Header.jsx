@@ -101,7 +101,7 @@ export default function Header() {
               <NavLink to="/encomendas">As Minhas Encomendas</NavLink>
             )}
             {/* NOVO: link para o perfil (só com sessão iniciada) */}
-            {autenticado && <NavLink to="/perfil">O meu perfil</NavLink>}
+            {autenticado && <NavLink to="/perfil">O meu Perfil</NavLink>}
           </>
         )}
       </nav>
