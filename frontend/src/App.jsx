@@ -22,6 +22,7 @@ import AdminProductsPage from "./pages/AdminProductsPage.jsx";
 import AdminMaterialsPage from "./pages/AdminMaterialsPage.jsx";
 import AdminStatsPage from "./pages/AdminStatsPage.jsx";
 import AdminStockPage from "./pages/AdminStockPage.jsx";
+import AdminAuditoriaPage from "./pages/AdminAuditoriaPage.jsx";
 import { useAdmin } from "./context/useAdmin.js";
 import ImpressaoPage from "./pages/ImpressaoPage.jsx";
 import PedidosPage from "./pages/PedidosPage.jsx";
@@ -129,6 +130,15 @@ export default function App() {
             element={
               <RotaAdmin>
                 <AdminStockPage />
+              </RotaAdmin>
+            }
+          />
+          {/* (registo de auditoria) */}
+          <Route
+            path="/admin/auditoria"
+            element={
+              <RotaAdmin>
+                <AdminAuditoriaPage />
               </RotaAdmin>
             }
           />

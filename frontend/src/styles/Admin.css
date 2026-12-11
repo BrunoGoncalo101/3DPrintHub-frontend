@@ -1108,3 +1108,30 @@
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
 }
+
+/* Auditoria: a tabela do admin com 5 colunas */
+.admin-auditoria-grelha {
+  grid-template-columns: 1.1fr 1.6fr 2fr 1.1fr 2fr;
+  min-width: 980px;
+}
+
+.admin-auditoria-acao {
+  overflow-wrap: anywhere;
+}
+
+.admin-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-select {
+  min-width: 200px;
+  padding: 10px 14px;
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--cor-texto);
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
