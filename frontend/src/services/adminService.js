@@ -27,6 +27,16 @@ export function listarPedidosAdmin() {
   return get("/custom-requests");
 }
 
+// PATCH /custom-requests/{id}/start-production (PAID -> IN_PRODUCTION)
+export function iniciarProducao(id) {
+  return patch(`/custom-requests/${id}/start-production`);
+}
+
+// PATCH /custom-requests/{id}/complete (IN_PRODUCTION -> COMPLETED)
+export function concluirPedido(id) {
+  return patch(`/custom-requests/${id}/complete`);
+}
+
 // PATCH /custom-requests/{id}/approve (o preço final tem de ser maior que 0)
 export function aprovarPedido(id, precoFinal) {
   return patch(`/custom-requests/${id}/approve`, { finalPrice: precoFinal });

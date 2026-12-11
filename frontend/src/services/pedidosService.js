@@ -1,9 +1,8 @@
-import { get, patch } from "./API.js"; // ALTERADO: junta o patch
+import { get, patch, post } from "./API.js"; 
 
 // GET /custom-requests
 // ATENÇÃO: o back devolve os pedidos de TODOS os clientes.
 // Aqui fica-se só com os de quem tem sessão, mas isto tem de ser
-// corrigido no back (o front não deve receber pedidos de outros).
 export async function listarPedidos() {
   const [eu, pedidos] = await Promise.all([
     get("/users/me"),
@@ -12,6 +11,12 @@ export async function listarPedidos() {
   return pedidos.filter((p) => p.userId === eu.id);
 }
 
+
+// POST /custom-requests/{id}/pay (sem corpo; o back sabe quem é pelo token)
+// Só funciona com pedidos APPROVED; o pedido passa a PAID
+export function pagarPedido(id) {
+  return post(`/custom-requests/${id}/pay`);
+}
 
 // lê os dados do ficheiro através do orçamento (nome, volume e peso).
 // Se falhar, devolve null e a página mostra só o número do ficheiro.

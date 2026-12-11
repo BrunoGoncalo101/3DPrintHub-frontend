@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../styles/PedidosPage.css";
-import { listarPedidos } from "../services/pedidosService.js"; 
-import { listarMateriais } from "../services/impressaoService.js"; 
+import { listarPedidos, pagarPedido } from "../services/pedidosService.js"; 
+import { listarMateriais } from "../services/impressaoService.js";
 
-// Estados que a API devolve (PENDING, APPROVED, REJECTED)
+// Estados que a API devolve
 const ESTADOS = {
   PENDING: { texto: "Pendente", classe: "pendente" },
   APPROVED: { texto: "Aprovado", classe: "aceite" },
   REJECTED: { texto: "Rejeitado", classe: "rejeitado" },
+  PAID: { texto: "Pago", classe: "pago" },
+  IN_PRODUCTION: { texto: "Em Produção", classe: "producao" },
+  COMPLETED: { texto: "Concluído", classe: "concluido" },
 };
 
 function infoEstado(estado) {
@@ -32,6 +35,8 @@ function PedidosPage() {
   const [materiais, setMateriais] = useState([]); // Para mostrar o nome do material
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState("");
+  const [aPagarId, setAPagarId] = useState(null); 
+  const [aviso, setAviso] = useState(""); 
 
   // Lê a lista quando a página abre
   useEffect(() => {
@@ -56,6 +61,22 @@ function PedidosPage() {
     };
   }, []);
 
+  // Paga o pedido aprovado e volta a pedir a lista (o estado passa a "Pago")
+  async function pagar(pedido) {
+    setAPagarId(pedido.id);
+    setErro("");
+    setAviso("");
+    try {
+      await pagarPedido(pedido.id);
+      setPedidos(await listarPedidos());
+      setAviso(`Pedido #${pedido.id} pago. Vamos começar a produção em breve.`);
+    } catch (err) {
+      setErro(err.message);
+    } finally {
+      setAPagarId(null);
+    }
+  }
+
   // Nome do material a partir do id
   function nomeMaterial(id) {
     return materiais.find((m) => m.id === id)?.name ?? "—";
@@ -66,6 +87,12 @@ function PedidosPage() {
       <h1>Os meus pedidos de impressão</h1>
 
       {erro && <p className="pd-erro">{erro}</p>}
+      {/* Confirmação do pagamento */}
+      {aviso && (
+        <p className="pd-aviso" role="status">
+          {aviso}
+        </p>
+      )}
 
       {aCarregar ? (
         <p className="pd-suave">A carregar...</p>
@@ -103,7 +130,19 @@ function PedidosPage() {
                   <span className={`pd-estado pd-${estado.classe}`}>
                     {estado.texto}
                   </span>
-                  {/* Botão "Aceitar orçamento" removido: a API não tem essa rota */}
+                  {/* Pedido aprovado pode ser pago (pagamento simulado) */}
+                  {p.status === "APPROVED" && (
+                    <button
+                      type="button"
+                      className="pd-btn"
+                      onClick={() => pagar(p)}
+                      disabled={aPagarId !== null}
+                    >
+                      {aPagarId === p.id
+                        ? "A pagar..."
+                        : `Pagar ${formatarEuro(p.finalPrice)}`}
+                    </button>
+                  )}
                 </div>
               </li>
             );
