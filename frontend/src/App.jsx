@@ -26,7 +26,7 @@ import AdminAuditoriaPage from "./pages/AdminAuditoriaPage.jsx";
 import { useAdmin } from "./context/useAdmin.js";
 import ImpressaoPage from "./pages/ImpressaoPage.jsx";
 import PedidosPage from "./pages/PedidosPage.jsx";
-import PerfilPage from "./pages/PerfilPage.jsx";
+import AdminUtilizadoresPage from "./pages/AdminUtilizadoresPage.jsx";
 
 export default function App() {
   const { modoAdmin } = useAdmin();
@@ -150,6 +150,12 @@ export default function App() {
           <Route path="/recuperar-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/materiais" element={<MaterialsPage />} />
+          <Route path="/admin/utilizadores" element={
+              <RotaAdmin>
+                <AdminUtilizadoresPage />
+              </RotaAdmin>
+            }
+          />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
