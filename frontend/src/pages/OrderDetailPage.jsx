@@ -4,66 +4,17 @@ import { obterEncomenda, referencia } from "../services/encomendasService.js";
 import {
   FASES,
   classeEstado,
-  faseEstado,
   formatarData,
   ivaIncluido,
   nomeEstado,
   posicaoFase,
 } from "../utils/encomendas.js";
-import { TAXA_IVA, formatarPreco } from "../utils/precos.js";
+import { formatarPreco } from "../utils/precos.js";
 import "../styles/OrdersPage.css";
-
-// Estado do pagamento mostrado no detalhe (o pagamento é simulado)
-function estadoPagamento(estado) {
-  if (estado === "PENDING_PAYMENT") return "Por pagar";
-  if (estado === "CANCELLED") return "Cancelado";
-  return "Pago";
-}
 
 export default function OrderDetailPage() {
   // Na rota, este valor é o id da encomenda (ex.: 12)
   const { numero } = useParams();
-  const { terminarSessao } = useAuth();
-  // O resultado guarda o número a que pertence, para não mostrar outra encomenda
-  const [resultado, setResultado] = useState({
-    numero: null,
-    encomenda: null,
-    erro: "",
-  });
-
-  useEffect(() => {
-    let ativo = true; // evita atualizar o estado se a página já saiu
-
-    obterEncomenda(numero)
-      .then((encomenda) => {
-        if (ativo) setResultado({ numero, encomenda, erro: "" });
-      })
-      .catch((e) => {
-        if (!ativo) return;
-        if (e.status === 401) terminarSessao(); // sessão expirada
-        // 404: não existe ou não é desta pessoa
-        const erro = e.status === 404 ? "" : e.message;
-        setResultado({ numero, encomenda: null, erro });
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [numero, terminarSessao]);
-
-  const { encomenda, erro } = resultado;
-
-  if (resultado.numero !== numero) {
-    return (
-      <section className="encomendas">
-        <h1>Encomenda #{numero}</h1>
-        <div className="encomendas-vazio">
-          <p>A carregar a encomenda...</p>
-        </div>
-      </section>
-    );
-  }
-
   const [dados, setDados] = useState(null);
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState("");
@@ -197,7 +148,7 @@ export default function OrderDetailPage() {
           <dl className="detalhe-totais">
             <div>
               <dt>Subtotal peças</dt>
-              <dd>{formatarPreco(encomenda.subtotal)}</dd>
+              <dd>{formatarPreco(subtotal)}</dd>
             </div>
             <div>
               <dt>Portes CTT Expresso</dt>
@@ -209,7 +160,7 @@ export default function OrderDetailPage() {
             </div>
             <div className="detalhe-total-final">
               <dt>Total</dt>
-              <dd>{formatarPreco(encomenda.total)}</dd>
+              <dd>{formatarPreco(total)}</dd>
             </div>
           </dl>
         </div>

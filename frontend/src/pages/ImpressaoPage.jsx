@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/useAuth.js";
 import "../styles/ImpressaoPage.css";
 import {
   listarMateriais,
@@ -30,8 +31,12 @@ function formatarNumero(valor) {
   return Number.isNaN(n) ? "—" : n.toFixed(1).replace(".", ",");
 }
 
-function ImpressaoPage() {
+// naInicio = true quando o formulário aparece na página inicial
+function ImpressaoPage({ naInicio = false }) {
   const navigate = useNavigate();
+  const { autenticado } = useAuth();
+  // Na página inicial não usa <main> (a página já tem um)
+  const Contentor = naInicio ? "div" : "main";
 
   const [ficheiro, setFicheiro] = useState(null);
   const [guardado, setGuardado] = useState(null); // resposta do upload

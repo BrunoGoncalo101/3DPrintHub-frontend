@@ -87,6 +87,9 @@ export default function Header() {
             <NavLink to="/admin/stock">Stock</NavLink>
             {/* (auditoria) */}
             <NavLink to="/admin/auditoria">Auditoria</NavLink>
+            {/* ALTERADO: estes dois links estavam no menu do cliente */}
+            <NavLink to="/admin/utilizadores">Utilizadores</NavLink>
+            <NavLink to="/admin/categorias">Categorias</NavLink>
           </>
         ) : (
           <>
@@ -97,8 +100,8 @@ export default function Header() {
             {autenticado && (
               <NavLink to="/encomendas">As Minhas Encomendas</NavLink>
             )}
-            <NavLink to="/admin/utilizadores">Utilizadores</NavLink>
-            <NavLink to="/admin/categorias">Categorias</NavLink>
+            {/* NOVO: link para o perfil (só com sessão iniciada) */}
+            {autenticado && <NavLink to="/perfil">O meu perfil</NavLink>}
           </>
         )}
       </nav>

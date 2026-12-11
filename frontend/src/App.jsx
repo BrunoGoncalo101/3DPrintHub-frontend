@@ -28,14 +28,15 @@ import ImpressaoPage from "./pages/ImpressaoPage.jsx";
 import PedidosPage from "./pages/PedidosPage.jsx";
 import AdminUtilizadoresPage from "./pages/AdminUtilizadoresPage.jsx";
 import AdminCategoriasPage from "./pages/AdminCategoriasPage.jsx";
-
+import PerfilPage from "./pages/PerfilPage.jsx";
+ 
 export default function App() {
   const { modoAdmin } = useAdmin();
-
+ 
   return (
     <>
       <Header />
-
+ 
       <main>
         <Routes>
           <Route
@@ -146,7 +147,15 @@ export default function App() {
           />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registo" element={<RegistoPage />} />
-          <Route path="/perfil" element={<PerfilPage />} />
+          {/* ALTERADO: o perfil só abre com sessão iniciada */}
+          <Route
+            path="/perfil"
+            element={
+              <RotaProtegida>
+                <PerfilPage />
+              </RotaProtegida>
+            }
+          />
           {/* Recuperar a palavra-passe. O endereço /reset-password é o do link que o back envia */}
           <Route path="/recuperar-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -166,9 +175,10 @@ export default function App() {
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
-
+ 
       {/* A área de admin não tem rodapé */}
       {!modoAdmin && <Footer />}
     </>
   );
 }
+ 

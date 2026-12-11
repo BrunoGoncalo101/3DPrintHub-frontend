@@ -10,26 +10,6 @@ import { formatarData } from "../utils/encomendas.js";
 import { formatarPreco } from "../utils/precos.js";
 import "../styles/Admin.css";
 
-// "há 18 min", "há 2 h", "há 3 dias"
-function haQuantoTempo(data) {
-  const minutos = Math.max(
-    0,
-    Math.round((Date.now() - new Date(data)) / 60000),
-  );
-  if (minutos < 60) return `há ${minutos} min`;
-  const horas = Math.round(minutos / 60);
-  if (horas < 24) return `há ${horas} h`;
-  const dias = Math.round(horas / 24);
-  return dias === 1 ? "há 1 dia" : `há ${dias} dias`;
-}
-
-// Número com casas decimais (ex.: 12,50)
-function formatarNumero(valor) {
-  return valor == null
-    ? "—"
-    : valor.toLocaleString("pt-PT", { maximumFractionDigits: 2 });
-}
-
 export default function AdminFicheirosPage() {
   const [pendentes, setPendentes] = useState([]);
   const [utilizadores, setUtilizadores] = useState([]);
@@ -91,7 +71,6 @@ export default function AdminFicheirosPage() {
     setPreco(null);
     setARejeitar(false);
     setNota("");
-    setPrecoFinal("");
     setAviso("");
     setErro("");
   }
@@ -125,26 +104,6 @@ export default function AdminFicheirosPage() {
       () => aprovarPedido(pedido.id, valor),
       `Pedido #${pedido.id} aprovado por ${formatarPreco(valor)}.`,
     );
-  }
-
-  // Aprova na API com o preço final (por defeito, o estimado)
-  async function aceitar() {
-    const preco = precoFinal === "" ? pedido.precoEstimado : Number(precoFinal);
-    if (!(preco > 0)) {
-      setErro("Indique um preço final maior que zero.");
-      return;
-    }
-    setAEnviar(true);
-    setErro("");
-    try {
-      await aprovarPedido(pedido.id, preco);
-      setAviso(`"${pedido.nome}" aprovado por ${formatarPreco(preco)}.`);
-      tirarDaFila(pedido.id);
-    } catch (e) {
-      setErro(e.message);
-    } finally {
-      setAEnviar(false);
-    }
   }
 
   // Rejeita na API com a nota técnica (o cliente recebe uma notificação)

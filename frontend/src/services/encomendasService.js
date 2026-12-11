@@ -5,11 +5,40 @@ export function referencia(id) {
   return `3DH-${String(id).padStart(6, "0")}`;
 }
 
+// Só o que o checkout precisa: id (para pagar), número e total
+function converterEncomenda(encomenda) {
+  return {
+    id: encomenda.id,
+    numero: referencia(encomenda.id),
+    total: Number(encomenda.total),
+  };
+}
+
 // POST /orders
 // O back-end cria a encomenda com os itens do carrinho de quem tem sessão
 // e esvazia o carrinho. Só pede a morada de entrega (texto até 255 caracteres).
 export async function criarEncomenda(moradaEntrega) {
   const encomenda = await post("/orders", {
+    shippingAddress: moradaEntrega.slice(0, 255),
+  });
+
+  return converterEncomenda(encomenda);
+}
+
+// POST /orders/guest
+// Compra sem conta: o carrinho do convidado fica no browser,
+// por isso os artigos seguem no próprio pedido.
+export async function criarEncomendaConvidado({
+  nome,
+  email,
+  telemovel,
+  moradaEntrega,
+  itens,
+}) {
+  const encomenda = await post("/orders/guest", {
+    name: nome.slice(0, 100),
+    email,
+    phone: telemovel.slice(0, 20),
     shippingAddress: moradaEntrega.slice(0, 255),
     items: itens.map((item) => ({
       productId: item.produtoId,
@@ -33,39 +62,6 @@ export async function pagarEncomendaConvidado(id, email) {
   return converterEncomenda(
     await post(`/orders/guest/${id}/payment`, { contact: email }),
   );
-}
-
-// GET /orders
-// Encomendas de quem tem sessão, da mais recente para a mais antiga.
-// "artigos" é o total de unidades da encomenda 
-export async function listarEncomendas() {
-  const encomendas = await get("/orders");
-
-  return encomendas.map((e) => ({
-    numero: numeroEncomenda(e.id),
-    estado: e.status,
-    data: e.createdAt,
-    artigos: e.itemCount,
-    total: Number(e.total),
-  }));
-}
-
-// GET /orders/{id}
-// O número da encomenda (3DH-000012) é o id com zeros à frente.
-export async function obterEncomenda(numero) {
-  const id = idEncomenda(numero);
-  if (id === null) {
-    throw Object.assign(new Error("Encomenda não encontrada."), {
-      status: 404,
-    });
-  }
-
-  const { order } = await get(`/orders/${id}`);
-
-  return {
-    numero: referencia(encomenda.id),
-    total: Number(encomenda.total),
-  };
 }
 
 // GET /orders -> [{ id, status, total, createdAt, itemCount }]
