@@ -1,37 +1,36 @@
-// Fases por onde passa uma encomenda, pela ordem dos estados da API
-export const FASES_CLIENTE = [
-  "Por pagar",
-  "Paga",
-  "Em impressão",
-  "Concluída",
-  "Enviada",
+import { TAXA_IVA } from "./precos.js";
+
+// Estados da API pela ordem em que uma encomenda avança
+// (CANCELLED fica de fora: é um desvio, não uma fase)
+export const FASES = [
+  { estado: "PENDING_PAYMENT", nome: "Por pagar" },
+  { estado: "PAID", nome: "Paga" },
+  { estado: "PRINTING", nome: "Em impressão" },
+  { estado: "COMPLETED", nome: "Concluída" },
+  { estado: "SHIPPED", nome: "Enviada" },
 ];
 
-// Posição de cada estado da API em FASES_CLIENTE
-const POSICAO_ESTADO = {
-  PENDING_PAYMENT: 0,
-  PAID: 1,
-  PRINTING: 2,
-  COMPLETED: 3,
-  SHIPPED: 4,
-};
-
-// Posição na linha de fases (-1 se estiver cancelada ou for desconhecido)
-export function faseEstado(estado) {
-  return POSICAO_ESTADO[estado] ?? -1;
+// Posição do estado em FASES (-1 se for CANCELLED ou desconhecido)
+export function posicaoFase(estado) {
+  return FASES.findIndex((fase) => fase.estado === estado);
 }
 
-// Nome do estado mostrado ao cliente (ex.: "Em impressão" ou "Cancelada")
+// Nome do estado mostrado ao cliente
 export function nomeEstado(estado) {
   if (estado === "CANCELLED") return "Cancelada";
-  return FASES_CLIENTE[faseEstado(estado)] ?? estado;
+  return FASES[posicaoFase(estado)]?.nome ?? String(estado ?? "—");
 }
 
-// Classe de cor do estado: enviada a verde, cancelada a vermelho, o resto a azul
+// Classe de cor: enviada a verde, cancelada a vermelho, o resto a azul
 export function classeEstado(estado) {
   if (estado === "CANCELLED") return "estado-cancelada";
   if (estado === "SHIPPED") return "estado-concluida";
   return "estado-curso";
+}
+
+// IVA que já vem incluído no total (os preços já têm IVA)
+export function ivaIncluido(total) {
+  return (total / (1 + TAXA_IVA)) * TAXA_IVA;
 }
 
 // Data em formato português (ex.: "10/11/2026, 11:42")
